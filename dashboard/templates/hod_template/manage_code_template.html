@@ -1,0 +1,313 @@
+{% extends 'hod_template/base_template.html' %}
+
+{% load static %}
+{% load customtags %}
+{% block title %}Коды маркировки ЧЗ | Панель управления{% endblock title %}
+{% block page_title %}
+    Коды маркировки ЧЗ
+{% endblock page_title %}
+
+{% block main_content %}
+
+
+<section class="content">
+        <div class="container-fluid">
+            {% if messages %}
+                                <div class="form-group">
+                                <div class="col-12">
+                                    {% for message in messages %}
+                                    {% if message.tags == "error" %}
+                                        <div class="alert alert-danger alert-dismissible fade show" role="alert" style="margin-top: 10px;">
+                                        {{ message }}
+                                        <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                                            <span aria-hidden="true">&times;</span>
+                                        </button>
+                                        </div>
+                                    {% elif message.tags == "success" %}
+                                        <div class="alert alert-success alert-dismissible fade show" role="alert" style="margin-top: 10px;">
+                                        {{ message }}
+                                        <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                                            <span aria-hidden="true">&times;</span>
+                                        </button>
+                                        </div>
+                                    {% endif %}
+                                    {% endfor %}
+                                </div>
+                                </div>
+            {% endif %}
+            <div class="row">
+                    <!-- general form elements -->
+                    <div class="card card-primary">
+                        <div class="card-header">
+                            <span class="card-title">
+                                {% comment %} <a class="btn btn-add" href="{% url 'add_code' %}" role="button">
+                                </a> {% endcomment %}
+                                    <i class="nav-icon fas fa-plus"></i>
+                            </span>
+                            <div class="card-tools-filter">
+                                <input type="date" id="date-add-filter"/>
+                                <input type="date" id="date-productions-filter" />
+                                <select id="packages-filter">
+                                    <option disabled selected>--ГП--</option>
+                                    {% for key,pack in list_packages.items %}
+                                        <option value="{{key}}">{{pack}}</option>
+                                    {% endfor %}
+                                </select>
+                                <input type="text" name="table_search" id="code-filter" placeholder="Search">
+                                <button type="submit" class="" id="btn-filter"><i class="fas fa-search"></i></button>
+                            </div>
+                        </div>
+                        <!-- /.card-header -->
+                        <div class="card-body table-responsive p-0">
+                                <div class="list-codes table-hover">
+                                {% if codes|length %}
+                                    {% for code,value in codes.items %}
+                                    {% comment %} {% package.trade_marks as tm %}
+                                    {% if tm_old == tm %}
+                                    {% else %}
+                                    {% package.trade_marks as tm_old %}
+                                    <b>{{tm_old}}</b>
+                                    {% endif %} {% endcomment %}
+                                    <div class="code-card">
+                                        <div class="code-date">{{code}}</div>
+                                                {% comment %} <svg xmlns="http://www.w3.org/2000/svg">
+                                                    <path d="m0 0 c0 5 20 0 20 5c0-5 20 0 20-5" style="stroke: #000; fill: none;" />
+                                                </svg> {% endcomment %}
+                                        <table class="code-card-header">
+                                            <tbody>
+                                                {% for key in value %}
+                                                <tr class="{% if not key.code_is_read %}not-read{% endif %}" data-dateproductions="{{key.code_date_productions}}">
+                                                    <td data-code="{{key.code_id}}">
+                                                        {% if not key.code_order_id %}
+                                                        <select class="selOrder" data-code="{{key.code_id}}">
+                                                            <option selected value='not'>--Без заказа--</option>
+                                                        {% for key,order in orders.items %}
+                                                            <option value="{{key}}">{{order}}</option>
+                                                        {% endfor %}
+                                                        </select>
+                                                        {% else %}
+                                                        {{key.code_order}}
+                                                        {% endif %}
+                                                    </td>
+                                                    <td title="Дата добавления: {{key.code_date_add|date:'d.m.Y'}}">{{key.code_packages}}</td>
+                                                    <td title="{% count_big_small key.code_counts list_big_small key.code_packages_id %}">{{key.code_counts}}шт.</td>
+                                                    <td>
+                                                        <a data-codes="{{key.code_big}}" class="btn-copy-codes-big">{{key.code_big}}<br/><i class="fas fa-copy"></i></a>
+                                                        <a data-codes="{{key.code_small}}" class="btn-show-codes-small">Коды кор.<br/><i class="fas fa-copy"></i></a>
+                                                        <a data-file="/media/{{key.code_packages_codes}}" class="btn-show-codes">КМ пач.<br/><i class="fas fa-copy"></i></a>
+                                                    </td>
+                                                    {% if not key.code_is_send and not key.code_is_mark %}
+                                                    <td>
+                                                        <button data-code={{key.code_id}} class="btn btn-success btn-suz">В оборот</button> 
+                                                    </td>
+                                                    {% endif %}
+                                                    {% if not key.code_is_send %}
+                                                    <td>
+                                                        <a href="{% url 'edit_code' key.code_id %}" class="btn btn-success"><i class="fas fa-pen" style="font-size:0.8em;"></i></a> 
+                                                    </td>
+                                                    {% endif %}
+                                                    {% comment %} <td>
+                                                        <a href="{% comment %} {% url 'delete_code' code.id %}" class="btn btn-danger">Удалить</a>
+                                                    </td>
+                                                    <td>{{key}}</td> {% endcomment %}
+                                                </tr>
+                                                {% endfor %}
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                    {% endfor %}
+                                {% else %}
+                                <div class="error">Кодов не найдено</div>
+                                {% endif %}
+                                </div>
+                        </div>
+                        <!-- /.card-body -->
+                    </div>
+                    <!-- /.card -->
+
+            </div>
+        </div><!-- /.container-fluid -->
+</section>
+
+{% endblock main_content %}
+
+
+{% block custom_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function(){
+        {% url 'manage_code' as cur_url %}
+        const curUrl = "{{cur_url}}";
+        {% url 'order_code' as order_code_url %}
+        const order_code_url = "{{order_code_url}}";
+        const now = new Date();
+        let currentDate = `${now.getFullYear()}-${now.getMonth() + 1}-${now.getDate()}`;
+        let inpFilterAddDate = document.getElementById('date-add-filter');
+        let allOrders = {{orders|safe}};
+        if(getGET('dateadd')){
+            inpFilterAddDate.value = getGET('dateadd');
+        }else{
+            inpFilterAddDate.value = currentDate;
+        }
+        inpFilterAddDate.addEventListener('input',function(){
+            window.location.href = `${curUrl}?dateadd=${this.value}`;
+        });
+        let inpFilterProductionsDate = document.getElementById('date-productions-filter');
+        if(getGET('dateprod')){
+            inpFilterProductionsDate.value = getGET('dateprod');
+        }else{
+            inpFilterProductionsDate.value = currentDate;
+        }
+        inpFilterProductionsDate.addEventListener('input',function(){
+            window.location.href = `${curUrl}?dateprod=${this.value}`;
+        });
+        let selFilterPackages = document.getElementById('packages-filter');
+        if(getGET('pack')){
+            selFilterPackages.value = getGET('pack');
+        }
+        selFilterPackages.addEventListener('change',function(){
+            window.location.href = `${curUrl}?pack=${this.value}`;
+        });
+        let inpFilterCode = document.getElementById('code-filter');
+        if(getGET('code')){
+            inpFilterCode.value = getGET('code');
+        }else{
+            inpFilterCode.value = "";
+        }
+        let btnFilter = document.getElementById('btn-filter');
+        btnFilter.addEventListener('click',function(){
+            window.location.href = `${curUrl}?code=${inpFilterCode.value}`;
+        });
+        $(document).on('click','.btn-copy-codes-big',async function(){
+            try {
+                let text = $(this).attr('data-codes');
+                await navigator.clipboard.writeText(text);
+                $(this).addClass("good").removeClass("error");
+            } catch (err) {
+                $(this).addClass("error").removeClass("good");
+            }
+        });
+        $(document).on('click','.btn-show-codes-small',async function(){
+            try {
+                let text = JSON.parse($(this).attr('data-codes').replaceAll("\'","\"")).join("\n");
+                await navigator.clipboard.writeText(text);
+                $(this).addClass("good").removeClass("error");
+            } catch (err) {
+                $(this).addClass("error").removeClass("good");
+            }
+        });
+        $(document).on('click','.btn-show-codes',async function(){
+            try {
+                let url = $(this).attr('data-file');
+                const response = await fetch(url);
+                if (!response.ok) {
+                    throw new Error(`Ошибка HTTP: ${response.status}`);
+                }
+                const fileData = await response.text();
+                let fileVariable = fileData;
+                await navigator.clipboard.writeText(fileVariable);
+                $(this).addClass("good").removeClass("error");
+            } catch (err) {
+                $(this).addClass("error").removeClass("good");
+                console.log(err)
+            }
+        });
+        
+        $(document).on('change','.selOrder',function(){
+            fetch(
+                order_code_url, {
+                method: 'POST',
+                headers: {
+                "X-CSRFToken": getCookie("csrftoken"),
+                'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({"code_id":$(this).attr('data-code'),"orders":this.value}) // Convert the JavaScript object to a JSON string
+                })
+                .then(response => {
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                return response.json(); // Parse the JSON response
+                })
+                .then(data => {
+                    data = JSON.parse(data);
+                    if(data['orders']){
+                        $(this).parents('td').empty().text(this.options[this.selectedIndex].text);
+                    }else{
+                        let sel = createElem('select',{class:"selOrder",'data-code':$(this).parents('td').attr('data-code')});
+                        let option = createElem('option',{value:'not',selected:true},'--Без заказа--');
+                        sel.append(option);
+                        Object.entries(allOrders).forEach(([key,val])=>{
+                            option = createElem('option',{value:key},val);
+                            sel.append(option);
+                        });
+                        let parent = $(this).parents('td');
+                        $(this).parents('td').empty();
+                        parent.append(sel);
+                    }
+                    
+                })
+                .catch(error => {
+                    console.error('Error:', error); // Handle any errors
+                });
+        })
+        $(document).on('click','.btn-suz',function(){
+            fetch(
+                order_code_url, {
+                method: 'POST',
+                headers: {
+                "X-CSRFToken": getCookie("csrftoken"),
+                'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({"code_id":$(this).attr('data-code'),"suz":true}) // Convert the JavaScript object to a JSON string
+                })
+                .then(response => {
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                return response.json(); // Parse the JSON response
+                })
+                .then(data => {
+                    data = JSON.parse(data);
+                    if(data['orders']){
+                        $(this).parents('td').remove();
+                    }                    
+                })
+                .catch(error => {
+                    console.error('Error:', error); // Handle any errors
+                });
+        })
+    });
+    function getGET(key=""){
+        if(!key){return}
+        const queryString = window.location.search; 
+        const urlParams = new URLSearchParams(queryString);
+        const ret = urlParams.get(key);
+        return ret 
+    }
+    function getCookie(name) {
+        var cookieValue = null;
+        if (document.cookie && document.cookie !== '') {
+            var cookies = document.cookie.split(';');
+            for (var i = 0; i < cookies.length; i++) {
+                var cookie = jQuery.trim(cookies[i]);
+                // Does this cookie string begin with the name we want?
+                if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                    cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                    break;
+                }
+            }
+        }
+        return cookieValue;
+    }
+    function createElem(tag,options,textcontent=null){
+        let el = document.createElement(tag);
+        for (key in options){
+        el.setAttribute(key,options[key]);
+        }
+        if(textcontent){
+        el.textContent = textcontent;
+        }
+        return el;
+    }
+</script>
+{% endblock custom_js %}

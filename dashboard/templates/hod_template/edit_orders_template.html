@@ -1,0 +1,220 @@
+{% extends 'hod_template/base_template.html' %}
+{% load static %}
+
+{% block title %}Изменить заказ | Панель управления{% endblock title %}
+{% block page_title %}
+    Изменить заказ: <br/> {{ orders }}
+{% endblock page_title %}
+
+{% block main_content %}
+
+
+<section class="content">
+        <div class="container-fluid">
+
+            <div class="row">
+                <div class="col-md-12">
+                    <!-- general form elements -->
+                    <div class="card card-primary">
+                    <div class="card-header">
+                        <h3 class="card-title">Изменить заказ</h3>
+                    </div>
+                    <!-- /.card-header -->
+                    <!-- form start -->
+                    <form role="form" method="POST" action="{% url 'edit_orders_save' %}">
+                        {% csrf_token %}
+                                {% comment %} Display Messages {% endcomment %}
+                            {% if messages %}
+                                <div class="form-group">
+                                <div class="col-12">
+                                    {% for message in messages %}
+                                    {% if message.tags == "error" %}
+                                        <div class="alert alert-danger alert-dismissible fade show" role="alert" style="margin-top: 10px;">
+                                        {{ message }}
+                                        <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                                            <span aria-hidden="true">&times;</span>
+                                        </button>
+                                        </div>
+                                    {% elif message.tags == "success" %}
+                                        <div class="alert alert-success alert-dismissible fade show" role="alert" style="margin-top: 10px;">
+                                        {{ message }}
+                                        <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                                            <span aria-hidden="true">&times;</span>
+                                        </button>
+                                        </div>
+                                    {% endif %}
+                                    {% endfor %}
+                                </div>
+                                </div>
+                            {% endif %}
+
+                        <div class="card-body">
+                            <div class="form-group">
+                                <label>Номер заказа</label>
+                                <input type="text" class="form-control" name="numberorder" id="id_numberorder" value="{{orders.number_order}}">
+                            </div>
+                            <div class="form-group flex-row flex-between">
+
+
+                                <div class="form-group">
+                                    <label>Дата заказа (заказ от)</label>
+                                    <input type="date" class="form-control" name="datein" id="id_datein" value="{{orders.date_in|date:'Y-m-d'}}">
+                                </div>
+                                <div class="form-group">
+                                    <label>Дата заказа (отгрузка)</label>
+                                    <input type="date" class="form-control" name="dateout" id="id_dateout" value="{{orders.date_out|date:'Y-m-d'}}">
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label>Заказчик</label>
+                                <select class="form-control" name="customer" id="sel_customer">
+                                    <option disabled>Не выбран</option>
+                                    {% for customer in customers %}
+                                        <option value="{{ customer.id }}" {% if customer.id == orders.customer.id %}selected{% endif %}>{{ customer }}</option>
+                                    {% endfor %}
+                                </select>
+                                <label>Коментарий</label>
+                                <textarea class="form-control" id="id_coments" name="comments">{{ orders.comments }}</textarea>
+                            </div>
+                            <div class="form-group">
+                                <label>Состав заказа</label>
+                            <textarea class="hidden form-control" id="packagesorder" name="packagesorder">{{ orders.packages_order }}</textarea>
+                                <div id="table_packages"></div>
+                            </div>
+                                <div class="form-group">
+                                    <label>Статус заказа</label>
+                                    <select id="filter-select" data-filter="permision-card" data-data="data-status" name="statusorder">
+                                        {% for status in status_orders %}
+                                        <option  value={{status.id}} {% if orders.status_order.id == status.id %}selected{% endif %}>{{status}}</option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                            {% comment %} <div class="form-group">
+                            </div> {% endcomment %}
+                        </div>
+                        <!-- /.card-body -->
+
+                        <div class="card-footer">
+                        <button type="submit" class="btn btn-primary" name="orders_id" value={{id}}>Обновить</button>
+                        {% url 'manage_orders' as manage_orders %}
+                        <a href="{{manage_orders}}">Назад</a>
+                        </div>
+                    </form>
+                    </div>
+                    <!-- /.card -->
+
+                </div>
+            </div>
+
+        </div><!-- /.container-fluid -->
+      </section>
+
+  {% endblock main_content %}
+
+  
+    {% block custom_css %}
+    <link rel="stylesheet" href="{% static 'summernote/summernote-bs4.css' %}">
+    <link type="text/css" rel="stylesheet" href="{% static 'jsgrid/jsgrid.min.css' %}" />
+    <link type="text/css" rel="stylesheet" href="{% static 'jsgrid/jsgrid-theme.min.css' %}" />
+    {% endblock custom_css %}
+
+    {% block custom_js %}
+    {% comment %} Checking if email and username already exists or not usin Ajax {% endcomment %}
+    <script type="text/javascript" src="{% static 'jsgrid/jsgrid.js' %}"></script>
+    <script>        
+    var list_trademarks = {{list_trademarks|safe}};
+    var list_customers_packages = {{list_customers_packages|safe}};
+
+    var packages_order = {{orders.packages_order|safe}};
+    
+    var packages = [];
+
+    $(document).ready(function(){
+        $("#sel_customer").on("change",function(e){
+            $("#packagesorder").val("");
+            $("#table_packages").jsGrid("option", "data", []);
+            set_packages($(this).val());
+            start();
+        });
+        set_packages({{orders.customer.id}})
+        start(packages_order)
+    });
+    function readResult(arr,out){
+        $(out).val("");
+        $(out).val(JSON.stringify(arr));
+    }
+    function set_packages(id){
+        let pckgs = list_customers_packages[id];
+        packages = [];
+        for (const [key, value] of Object.entries(pckgs)) {
+            packages.push({"id":parseInt(key), "name": value});
+        }
+    }
+    function start(data=null){
+            $("#table_packages").jsGrid({
+                width: "100%",
+                height: "300px",
+                locale: "ru-RU",
+                inserting: true,
+                editing: false,
+                sorting: false,
+                paging: true,
+        
+                rowClass: function(item, itemIndex) {
+                    return "client-" + itemIndex;
+                },
+        
+                controller: {
+                    loadData: function() {
+                        console.log("loadData");
+                        return db.clients.slice(0, 15);
+                    }
+                },
+        
+               // data: data,
+        
+                fields: [
+                    { name: "ГП", type: "select", items: packages, valueField: "id", textField: "name" },
+                    { name: "Количество", type: "number", width: 50, min: 0, step:1 },
+                    { type: "control", editButton: false, modeSwitchButton: false, width: 10 }
+                ],
+                onRefreshed: function() {
+                    const my_add = function(items){
+                        arr = [];
+                        for (const [key, value] of Object.entries(items)) {
+                            arr.push({"package":parseInt(items[key]['ГП']),"count":items[key]['Количество']})
+                        }
+                        readResult(arr,$("#packagesorder"));
+                    }
+                    var $gridData = $("#table_packages .jsgrid-grid-body tbody");
+                    
+                    var items = $.map($gridData.find("tr"), function(row) {
+                        return $(row).data("JSGridItem");
+                    });
+                    if(!data){
+                        my_add(items);
+                    }
+                    $gridData.sortable({
+                        update: function(e, ui) {
+                            var items = $.map($gridData.find("tr"), function(row) {
+                                return $(row).data("JSGridItem");
+                            });
+                            my_add(items);
+                        }
+                    });
+                }
+            });
+            if(data){
+                if (packages_order){
+                    for (const [key, value] of Object.entries(packages_order)){
+                        let p = {"ГП":value.package,"Количество":value.count}
+                        $("#table_packages").jsGrid( "insertItem" , p). done ( function () {         
+                            
+                        });
+                    }
+                }
+            }
+    }
+    </script>
+
+    {% endblock custom_js %}

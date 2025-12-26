@@ -1,0 +1,225 @@
+{% extends 'hod_template/base_template.html' %}
+{% load static %}
+{% load customtags %}
+
+{% block title %}Изменить коды | Панель управления{% endblock title %}
+{% block page_title %}
+    Паллет: {{codes.code_big}}
+{% endblock page_title %}
+
+{% block main_content %}
+
+
+<section class="content">
+        <div class="container-fluid">
+
+            <div class="row">
+                <div class="col-md-12">
+                    <!-- general form elements -->
+                    <div class="card card-primary">
+                    <div class="card-header">
+                        <h3 class="card-title">Паллет: {{codes.code_big}}</h3>
+                    </div>
+                    <!-- /.card-header -->
+                    <!-- form start -->
+                    <form role="form" method="POST" action="{% url 'edit_code_save' %}">
+                        {% csrf_token %}
+                                {% if messages %}
+                                <div class="form-group">
+                                <div class="col-12">
+                                    {% for message in messages %}
+                                    {% if message.tags == "error" %}
+                                        <div class="alert alert-danger alert-dismissible fade show" role="alert" style="margin-top: 10px;">
+                                        {{ message }}
+                                        <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                                            <span aria-hidden="true">&times;</span>
+                                        </button>
+                                        </div>
+                                    {% elif message.tags == "success" %}
+                                        <div class="alert alert-success alert-dismissible fade show" role="alert" style="margin-top: 10px;">
+                                        {{ message }}
+                                        <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                                            <span aria-hidden="true">&times;</span>
+                                        </button>
+                                        </div>
+                                    {% endif %}
+                                    {% endfor %}
+                                </div>
+                                </div>
+                                {% endif %}
+                            
+
+                        <div class="card-body">
+                            <div class="form-group">
+                                <label>Заказ</label>
+                                <select name="orders" id="orders" class="form-control">
+                                    <option value='not' {% if codes.orders.id == 'not' %}selected{% endif %}>--Без заказа--</option>
+                                    {% for order in orders%}
+                                    <option value={{order.id}} {% if order.id == codes.orders.id %}selected{% endif %}>{{order}}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>ГП</label>
+                                <select name="packages" id="packages" class="form-control">
+                                    {% comment %} <option value='not' {% if codes.packages.id == 'not' %}selected{% endif %}>--ГП--</option> {% endcomment %}
+                                    {% for key,pack in list_packages.items %}
+                                    <option value={{key}} {% if key == codes.packages.id %}selected{% endif %}>{{pack}}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Дата производства</label>
+                                <input type="date" class="form-control" name="date_productions" value="{{ codes.date_productions|date:'Y-m-d' }}">
+                            </div>
+                            <div class="form-group">
+                                <label>Количество</label>
+                                <input type="number" class="form-control" name="counts" id="id_counts" readonly value="{{ codes.counts }}" step=1 min=0>
+                            </div>
+                            <div class="form-group">
+                                <label>Код паллета</label>
+                                <input type="text" class="form-control" id="id_code_big" name="code_big" value="{{ codes.code_big }}" maxlength=20 minlength=20>
+                            </div>
+                            <div class="form-group">
+                                <label>Коды коробок</label>
+                                <textarea class="form-control" name="code_small" >{% for key in codes.code_small %}{{key|before_new_line}}{% endfor %}</textarea>
+                            </div>
+                            <div class="form-group">
+                                <label>Коды пачек <count></count>    <err></err></label>
+                                <textarea class="form-control" name="packages_codes" id="id_packages_codes">{% for key in list_packs %}{{key}}{% endfor %}</textarea>
+                            </div>
+                            <div class="form-group check-group">
+                                <label for="is_mark">Промаркирован/в обороте</label>
+                                <input type="checkbox" class="form-control" id="is_mark" name="is_mark" {% if codes.is_mark %}checked{% endif %}>
+                            </div>
+                            <div class="form-group check-group">
+                                <label for="is_read">Прочитан</label>
+                                <input type="checkbox" class="form-control" id="is_read" name="is_read" {% if codes.is_read %}checked{% endif %}>
+                            </div>
+                            <div class="form-group check-group">
+                                <label for="is_send">Отправлен</label>
+                                <input type="checkbox" class="form-control" id="is_send" name="is_send" {% if codes.is_send %}checked{% endif %}>
+                            </div>
+                        </div>
+                        <!-- /.card-body -->
+
+                        <div class="card-footer">
+                        <label>{% if codes.user_update %}Обновил(а):{{codes.user_update}}, {% endif %}добавлен: {{codes.date_add|date:'d.m.Y'}}{% if codes.date_send %}, отправлен: {{codes.date.send|date:"d.m.Y"}}{% endif %}</label>
+                        <button type="submit" class="btn btn-primary" name="code_id" value={{code_id}}>Обновить</button>
+                        {% url 'manage_code' as manage_code %}
+                        <a href="{{manage_code}}">Назад</a>
+                        </div>
+                    </form>
+                    </div>
+                    <!-- /.card -->
+
+                </div>
+            </div>
+
+        </div><!-- /.container-fluid -->
+      </section>
+
+  {% endblock main_content %}
+  {% block custom_js %}
+<script>
+    document.addEventListener('DOMContentLoaded',function(){
+        let maskKey = /^00+\d{18}$/ms;
+        let maskCode = /^01+\d{17}.{12}91EE1192.{44}\t00+\d{18}$/ms;
+        
+            $("#id_code_big").keyup(function(){
+                var code_big = $(this).val();
+                
+                if(code_big!="" && code_big.length == 20 && maskKey.test(code_big)){
+                    $.ajax({
+                        url : '{% url 'check_code_big' %}',
+                        type : 'POST',
+                        data : {code_big:code_big,code_id:{{code_id}}}
+                    })
+                    .done(function(response){
+
+                        if(response == "True"){
+                            $(".username_error").remove();
+                            $("<span class='username_error' style='color: red; padding: 5px; font-weight: bold;'> Код уже есть. </span>").insertAfter("#id_code_big")
+                        }
+                        else{
+                            $(".username_error").remove();
+                            $("<span class='username_error' style='color: green; padding: 5px; font-weight: bold;'> Код доступен. </span>").insertAfter("#id_code_big")
+                        }
+                    })
+
+                    .fail(function(){
+                        console.log("Failed");
+                    })
+                }
+                else{
+                    $(".username_error").remove();
+                    $("<span class='username_error' style='color: red; padding: 5px; font-weight: bold;'> Код должен состоять из 20 цифр. </span>").insertAfter("#id_code_big")
+                }
+                
+            })
+            $("#id_packages_codes").on('input',function(){
+                getCount()
+            });
+            function getCount(){
+                let err = document.querySelector('err');
+                err.textContent = "";
+                err.classList.remove('err');
+                var packages_codes = document.getElementById('id_packages_codes');
+                let val = packages_codes.value;
+                let count = document.getElementById('id_counts');
+                var codes = val.split('\n');
+                let count_val = codes.length;
+                count.value = count_val;
+                let cnt = document.querySelector('count');
+                cnt.textContent = `${count_val}шт`;
+                let arrErrKey = [];
+                Object.entries(codes).forEach(([key,val])=>{
+                    if(!maskCode.test(val)){
+                        arrErrKey.push(key);
+                    }
+                });
+                if(arrErrKey.length){
+                    err.textContent = 'Есть коды с ошибками!'
+                    err.classList.add('error');
+                    Object.entries(arrErrKey).forEach(([key,val])=>{
+                        selectTextareaLine(packages_codes,codes,parseInt(val));
+                    })
+                }
+            }
+
+            getCount();
+
+            function selectTextareaLine(tarea,codes,lineNum) {
+                var startPos = 0, endPos = tarea.value.length;
+                for(var x = 0; x < codes.length; x++) {
+                    if(x == lineNum) {
+                        break;
+                    }
+                    startPos += (codes[x].length+1);
+                    console.log(startPos,x,lineNum);
+                }
+                var endPos = codes[lineNum].length+startPos;
+                if(typeof(tarea.selectionStart) != "undefined") {
+                    tarea.focus();
+                    tarea.selectionStart = startPos;
+                    tarea.selectionEnd = endPos;
+                    return true;
+                }
+
+                if (document.selection && document.selection.createRange) {
+                    tarea.focus();
+                    tarea.select();
+                    var range = document.selection.createRange();
+                    range.collapse(true);
+                    range.moveEnd("character", endPos);
+                    range.moveStart("character", startPos);
+                    range.select();
+                    return true;
+                }
+
+                return false;
+            }
+
+    });
+</script>
+  {% endblock custom_js%}

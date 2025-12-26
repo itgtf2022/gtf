@@ -1,0 +1,99 @@
+{% extends 'hod_template/base_template.html' %}
+{% load static %}
+
+{% block title %}Изменить упаковку для плана | Панель управления{% endblock title %}
+{% block page_title %}
+    Изменить упаковку для плана: <br/> {{ packages }}
+{% endblock page_title %}
+
+{% block main_content %}
+
+
+<section class="content">
+        <div class="container-fluid">
+
+            <div class="row">
+                <div class="col-md-12">
+                    <!-- general form elements -->
+                    <div class="card card-primary">
+                    <div class="card-header">
+                        <h3 class="card-title">Изменить упаковку для плана</h3>
+                    </div>
+                    <!-- /.card-header -->
+                    <!-- form start -->
+                    <form role="form" method="POST" action="{% url 'edit_packages_save' %}">
+                        {% csrf_token %}
+
+                        
+                                {% comment %} Display Messages {% endcomment %}
+                                {% if messages %}
+                                <div class="form-group">
+                                <div class="col-12">
+                                    {% for message in messages %}
+                                    {% if message.tags == "error" %}
+                                        <div class="alert alert-danger alert-dismissible fade show" role="alert" style="margin-top: 10px;">
+                                        {{ message }}
+                                        <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                                            <span aria-hidden="true">&times;</span>
+                                        </button>
+                                        </div>
+                                    {% elif message.tags == "success" %}
+                                        <div class="alert alert-success alert-dismissible fade show" role="alert" style="margin-top: 10px;">
+                                        {{ message }}
+                                        <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                                            <span aria-hidden="true">&times;</span>
+                                        </button>
+                                        </div>
+                                    {% endif %}
+                                    {% endfor %}
+                                </div>
+                                </div>
+                                {% endif %}
+                            
+
+                        <div class="card-body">
+                            <div class="form-group">
+                                <label>ТМ</label>
+                                <select class="form-control" name="trademarks">
+                                    {% for trademark in trademarks %}
+                                        <option value="{{ trademark.id }}"{% if trademark.id == packages.trade_marks.id %} selected {% endif %}>{{ trademark.small_name }} - {{ trademark.name }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Вкус</label>
+                                <select class="form-control" name="tastes">
+                                    {% for taste in tastes %}
+                                        <option value="{{ taste.id }}" {% if taste.id == packages.tastes.id %} selected {% endif %}>{{ taste }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label>Количество в коробке</label>
+                                <input type="number" min="1" max="24" step="1" class="form-control" name="counts" id="id_counts" value="{{packages.counts}}">
+                            </div>
+
+                            <div class="form-group">
+                                <label>Количество коробк в паллете</label>
+                                <input type="number" min="1" max="64" step="1" class="form-control" name="packs" id="id_packs" value="{{packages.packs}}">
+                            </div>
+                        </div>
+                        <!-- /.card-body -->
+
+                        <div class="card-footer">
+                        <button type="submit" class="btn btn-primary" name="packages_id" value={{id}}>Обновить</button>
+                        {% url 'manage_packages' as manage_packages %}
+                        <a href="{{manage_packages}}">Назад</a>
+                        </div>
+                    </form>
+                    </div>
+                    <!-- /.card -->
+
+                </div>
+            </div>
+
+        </div><!-- /.container-fluid -->
+      </section>
+
+  {% endblock main_content %}

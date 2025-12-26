@@ -1,0 +1,224 @@
+{% extends 'hod_template/base_template.html' %}
+{% load static %}
+
+{% block title %}План производства | Панель управления{% endblock title %}
+
+{% block page_title %}
+    План производства
+{% endblock page_title %}
+
+{% block main_content %}
+{% comment %} {{}} {% endcomment %}
+  <div id='wrap'>
+
+    <div id='external-events'>
+      {% comment %} <div class='fc-header bg-grey'>
+        <strong>Номенклатура ГП</strong>
+      </div>
+      <div id='draggable-events-list'>
+        {% for package in packages %}
+        <div class='fc-event'>
+          <div class='fc-event-main' data-tm='{{package.trade_marks.id}}'>
+            <b>{{package.trade_marks}}</b> 
+            {{package.tastes.name}} 
+            <strong>{{package.tastes.masses}}гр.</strong> 
+            <counts class="event-counts">0</counts>
+          </div>
+        </div>
+        {% endfor %}
+      </div> {% endcomment %}
+      <div class='fc-header bg-grey'>
+        <strong>Заказы</strong>
+      </div>
+        <div id="orders-list">
+          <select class='form-control'>
+            <option value="not" selected>Без заказа</option>
+          {% for order in orders %}
+              <option value="{{order.number_order}}">{{order}}</option>
+          {% endfor %}
+          </select>
+        </div>
+    </div>
+
+    <div id='calendar-wrap'>
+      <div id='calendar'></div>
+    </div>
+
+  </div>
+  
+  {% endblock main_content %}
+
+  {% block custom_css %}
+  {% comment %} <link rel="stylesheet" href="{% static 'fullcalendar-bootstrap/main.min.css' %}"> {% endcomment %}
+  {% endblock custom_css %}
+
+  {% block custom_js %}
+  <script src="{% static 'calendare/index.global.min.js' %}"></script>
+  <script>
+
+  document.addEventListener('DOMContentLoaded', function(){
+    {% url 'manage_plane' as cur_url %}
+    const curUrl = "{{cur_url}}";
+    {% url 'get_plane' as get_plane %}
+    const get_plane = "{{get_plane}}";
+    var calendarEl = document.getElementById('calendar');
+    var None = null;
+    const now = new Date();
+    let currentDate = `${now.getFullYear()}-${now.getMonth()}-${now.getDate()}`;
+    var calendar = new FullCalendar.Calendar(calendarEl, {
+      defaultDate: currentDate,
+      editable: true,
+      selectable: false,
+      draggable: false,
+      dayMaxEvents: true, // allow "more" link when too many events
+      firstDay: 1,
+      locale: 'ru',
+      weekNumbers: true,
+      refetchResourcesOnNavigate: true,
+      buttonText:{
+        today:    'сегодня'
+      },
+      weekText: "",
+    initialView: 'dayGridMonth',
+  views: {
+    timeGridFourDay: {
+      type: 'monthGrid',
+      duration: { months: 4 },
+      buttonText: '4 day'
+    }
+  },
+    scrollTime: '00:00',
+    weekends: true,
+    displayEventTime: false,
+    eventClick: function(info) {
+      alert('Event: ' + info.event.title+" / "+info.event.extendedProps.description +" / "+info.event.extendedProps.department);
+      alert('Coordinates: ' + info.jsEvent.pageX + ',' + info.jsEvent.pageY);
+      alert('View: ' + info.view.type);
+
+      // change the border color just for fun
+      info.el.style.borderColor = 'red';
+    },
+    headerToolbar: {
+      left: 'prev,next',
+      center: 'title',//,addEventButton',
+      right: 'multiMonthYear,dayGridMonth,timeGridFourDay'//,today,timeGridWeek,timeGridDay'
+    }
+
+      });
+
+    console.log(calendar);
+    calendar.on('rerenderEvents',function(){alert("OK")});
+    calendar.render();
+    addEventMy('2025-11-25',"Титл события",3);
+    calendar.on('dateClick', function(info) {
+      console.log('clicked on ' + info.dateStr);
+    });
+
+
+    function addEventMy(dateStr,title = "Данные",start = 1){
+      let end = start+=1;
+      if (String(start).length < 2){
+        start = `0${start}:00:00`;
+        end = `0${end}:00:00`;
+      }else{
+        start = `${start}:00:00`;
+        end = `${end}:00:00`;
+      }
+      var date = new Date(`${dateStr}T${start}`); 
+      if (!isNaN(date.valueOf())) { // valid?
+            calendar.addEvent({
+              title: title,
+              start: `${dateStr}T${start}`,
+              backgroundColor: "#333",
+              color: "yelow"
+            },true);
+            
+        } else {
+            console.log('Invalid date.',`${dateStr}T${start}`);
+        }
+    }
+
+    {% comment %} ()(function(){
+      let dataToSend = {
+        startStr: info['startStr'],
+        endStr: info['endStr']
+        };
+      fetch(
+        get_plane, {
+        method: 'POST',
+        headers: {
+        "X-CSRFToken": getCookie("csrftoken"),
+        'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(dataToSend) // Convert the JavaScript object to a JSON string
+        })
+      .then(response => {
+        if (!response.ok) {
+          throw new Error(`HTTP error! status: ${response.status}`);
+        }
+        return response.json(); // Parse the JSON response
+      })
+      .then(data => {
+        console.log('Success:', data); // Handle the successful response data
+        addEventMy('2025-11-25',"Титл события",1);
+      })
+      .catch(error => {
+        console.error('Error:', error); // Handle any errors
+      });
+    }); {% endcomment %}
+
+  });
+  function getCookie(name) {
+    var cookieValue = null;
+    if (document.cookie && document.cookie !== '') {
+        var cookies = document.cookie.split(';');
+        for (var i = 0; i < cookies.length; i++) {
+            var cookie = jQuery.trim(cookies[i]);
+            // Does this cookie string begin with the name we want?
+            if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                break;
+            }
+        }
+    }
+    return cookieValue;
+  }
+</script>
+  {% endblock custom_js %}
+  
+    {% comment %} $("td[role='gridcell']").on('click',function(e){
+      console.log($(this).attr('data-date'));
+    }); {% endcomment %}
+    {% comment %} ,
+    customButtons: {
+      addEventButton: {
+        text: 'add event...',
+        click: function() {
+          var dateStr = '2025-10-24';
+          var date = new Date(dateStr + 'T00:00:00'); // will be in local time
+
+          if (!isNaN(date.valueOf())) { // valid?
+            calendar.addEvent({
+              title: 'dynamic event',
+              start: date,
+              extendedProps: {
+                department: 'BioChemistry',
+              description: 'Lecture'
+              }
+            });
+            console.log('Great. Now, update your database...');
+          } else {
+            console.log('Invalid date.');
+          }
+        }
+      }
+    } {% endcomment %}
+      {% comment %} eventSources: [
+    // your event source
+        {
+          events: function(info, successCallback, failureCallback) {
+            //console.log(info, successCallback, failureCallback);
+           
+          }
+        }
+      ], {% endcomment %}

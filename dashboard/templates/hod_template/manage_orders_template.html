@@ -1,0 +1,354 @@
+{% extends 'hod_template/base_template.html' %}
+
+{% load static %}
+{% load customtags %}
+
+{% block title %}Заказы | Панель управления{% endblock title %}
+{% block page_title %}
+{% endblock page_title %}
+
+{% block main_content %}
+
+
+<section class="content">
+        <div class="container-fluid">
+
+            
+
+            {% if messages %}
+                                <div class="form-group">
+                                <div class="col-12">
+                                    {% for message in messages %}
+                                    {% if message.tags == "error" %}
+                                        <div class="alert alert-danger alert-dismissible fade show" role="alert" style="margin-top: 10px;">
+                                        {{ message }}
+                                        <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                                            <span aria-hidden="true">&times;</span>
+                                        </button>
+                                        </div>
+                                    {% elif message.tags == "success" %}
+                                        <div class="alert alert-success alert-dismissible fade show" role="alert" style="margin-top: 10px;">
+                                        {{ message }}
+                                        <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                                            <span aria-hidden="true">&times;</span>
+                                        </button>
+                                        </div>
+                                    {% endif %}
+                                    {% endfor %}
+                                </div>
+                                </div>
+                                {% endif %}
+                                
+
+            <div class="row">
+                    <!-- general form elements -->
+                    <div class="card card-primary">
+                        <div class="card-header">
+                            <span class="card-title">
+                                <a class="btn btn-add" href="{% url 'add_orders' %}" role="button">
+                                    <i class="nav-icon fas fa-plus"></i>
+                                </a>
+                            </span>
+                            <div class="card-filter">
+                            <div class="input-group input-group-sm" >
+                                <select id="filter-select" data-filter="permision-card" data-data="data-status">
+                                    <option selected val="all">Все</option>
+                                    {% for status in status_orders %}
+                                        <option  val={{status.id}}>{{status}}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="input-group input-group-sm" >
+                                <input type="text" name="table_search" class="form-control float-right" placeholder="Search">
+                                <div class="input-group-append">
+                                <button type="submit" class="btn btn-default"><i class="fas fa-search"></i></button>
+                                </div>
+                            </div>
+
+                            </div>
+                        </div>
+                        <!-- /.card-header -->
+                        <div class="card-body">
+                                {% for order in orders %}
+                                <div class="permision-card {% if  order.status_order.id == 3 %}negate{% endif %}" data-status="{{order.status_order}}" data-customer="{{order.customer.name}">
+                                    <div class="permision-card-header">
+                                        <h5>
+                                            {{order.number_order}} - {{order.customer.name}}
+                                            <strong class="status-header {% if order.status_order.id == 2 %}color-green{% elif  order.status_order.id == 3 %}color-black{% endif %}">
+                                                {{order.status_order}}
+                                            </strong>
+                                        </h5>
+                                        <p>От: <i>{{order.date_in}}</i>, отгрузка: <i>{{order.date_out}}</i></p>
+                                        <table>
+                                            <thead>
+                                                <th>Наименование ГП</th>
+                                                <th>Кол-во пачек</th>
+                                                <th>Кол-во паллет</th>
+                                            </thead>
+                                            <tbody>
+                                        {% with order.packages_order|jsonify as response %}
+                                            {% for data in response %}
+                                            <tr>
+                                                <td>{{list_packages|get_item:data.package}}</td>
+                                                <td>{{data.count}}</td>
+                                                <td>
+                                                    {% count_order data.count list_big_small data.package %}
+                                                </td>
+                                                {% comment %} <td>{% with list_big_small|get_packs:data.package as pack %}
+                                                    {{data.count|count_packs:pack}} 
+                                                    {% endwith %}
+                                                </td> {% endcomment %}
+                                            </tr>
+                                            {% endfor %}
+                                        {% endwith %}
+                                            </tbody>
+                                        </table>
+                                        {% if order.comments %}
+                                        <p>Коментарий: {{order.comments}}</p>
+                                        {% endif %}
+                                    </div>
+                                    <div>
+                                        <a href="{% url 'edit_orders' order.id %}" class="btn btn-success">Изменить</a> 
+                                        <a href="{% url 'delete_orders' order.id %}" class="btn btn-danger">Удалить</a>
+                                        {% if order.id|tostring in list_codes %}
+                                        <button data-order="{{order.id}}" class="btn btn-codes"><i class="fas fa-eye"></i> коды</button>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                                {% endfor %}
+                        </div>
+                        <!-- /.card-body -->
+                        </div>
+                    <!-- /.card -->
+
+            </div>
+
+        </div><!-- /.container-fluid -->
+      </section>
+
+  {% endblock main_content %}
+
+  {% block custom_js %}
+    <script>        
+    var list_big_small = {{list_big_small|safe}};
+    var list_packages = {{list_packages|safe}};
+    var list_codes = {{list_codes|safe}};
+    var packages_sended = [];
+    var False = 0;
+    var True = 1;
+    var None = 'None';
+
+    document.addEventListener('DOMContentLoaded', function(){
+        class Packs{
+            list_packs_send = {}
+            list_packs = {}
+            construct(){}
+            fetchPacksSend(){
+
+            }
+            set_list_packs_send(list_packs_send){
+                if (!this.list_packs_send[list_packs_send['date_send']]){
+                    this.list_packs_send[list_packs_send['date_send']]=[];
+                }
+                //console.log(list_packs_send['date_send'],this.list_packs_send[list_packs_send['date_send']]);
+                this.list_packs_send[list_packs_send['date_send']].push(list_packs_send);
+            }
+            set_list_packs(list_packs){
+                if (!this.list_packs[list_packs['date_productions']]){
+                    this.list_packs[list_packs['date_productions']]=[];
+                }
+                this.list_packs[list_packs['date_productions']].push(list_packs);
+            }
+        }
+        $('.btn-codes').on('click',function(){
+            let order = String($(this).attr("data-order"));
+            let packs = new Packs();
+            Object.entries(list_codes[order]).forEach(([key,val])=>{
+                if (val.status){
+                    packs.set_list_packs_send(val);
+                }else if(!val.status){
+                    packs.set_list_packs(val);
+                }
+            });
+            let wrap = document.querySelector('.wrapper');
+            let block = createElem('div',{id:"block-plane"});
+            let headerBlock = createElem('header',{class:"header-block-codes"});
+            let contentBlock = createElem('content',{class:"content-block-codes"});
+            let footerBlock = createElem('footer',{class:'footer-block-codes'});
+            let clsBlock = createElem('i',{id:'cls-block-codes',class:'nav-icon fas fa-arrow-right'});
+            headerBlock.append(clsBlock);
+            block.append(headerBlock);
+            block.append(contentBlock);
+            block.append(footerBlock);
+
+            clsBlock.addEventListener('click',function(){
+                delete packs;
+                block.remove();
+            });
+            let sectLeft = createElem('section',{class:'section-handle'});
+            let aHandle = createElem('a',{class:'handle'});
+            let blockSel = createElem('div',{class:'content-codes'});
+            sectLeft.append(blockSel);
+            let multiSel = createElem('select',{multiple:true,id:"multi-sel"});
+            Object.entries(packs.list_packs).forEach(([key,val])=>{
+                let optgroup = createElem('optgroup',{label:`дата пр-ва ${key}:`,class:"label-multiple","data-date":`${key}`});
+                multiSel.append(optgroup);
+                Object.entries(val).forEach(([k,v])=>{
+                    let mod = list_big_small[v.package];
+                    let full = mod[0]*mod[1];
+                    let big = parseInt(v.count/full);
+                    let option = createElem('option',{value:v.codes,"data-date":v.date_productions,title:`пр-во: ${v.date_productions}`},`${list_packages[v.package]} - ${big}п ${parseInt( (v.count - big * full ) / mod[0] )}кор`);
+                    multiSel.append(option);
+                });
+                //console.log("not send",key,val)
+                //let option = createElem('option',{value:val.})
+            });
+            let multiSelSend = createElem('select',{multiple:true,id:'multi-sel-send'});
+            Object.entries(packs.list_packs_send).forEach(([key,val])=>{
+                let optgroup = createElem('optgroup',{label:`отправлены ${key}:`,class:"label-multiple","data-date":`${key}`});
+                multiSelSend.append(optgroup);
+                Object.entries(val).forEach(([k,v])=>{
+                    let mod = list_big_small[v.package];
+                    let full = mod[0]*mod[1];
+                    let big = parseInt(v.count/full);
+                    let option = createElem('option',{value:v.codes,"data-date":v.date_productions,disabled:true},`${list_packages[v.package]} от ${v.date_productions} - ${big}п ${parseInt( (v.count - big * full ) / mod[0] )}кор`);
+                    multiSelSend.append(option);
+                });
+                //console.log("send",key,val)
+                //let option = createElem('option',{value:val.})
+            });
+            blockSel.append(multiSel);
+            blockSel.append(aHandle);
+            blockSel.append(multiSelSend);
+            sectLeft.append(blockSel);
+            contentBlock.append(sectLeft);
+
+            let sectCenter = createElem('section',{class:'section-center'});
+            contentBlock.append(sectCenter);
+            let btnAdd = createElem('button',{id:'btn-add',disabled:true});
+            btnAdd.innerHTML = "<i class='fas fa-chevron-right'></i>";
+            let btnRemove = createElem('button',{id:'btn-adds',disabled:true});
+            btnRemove.innerHTML = "<i class='fas fa-chevron-left'></i>";
+            sectCenter.append(btnAdd);
+            sectCenter.append(btnRemove);
+            multiSel.addEventListener('mouseup',function(){
+                if (multiSel.selectedOptions.length > 0) {
+                    btnAdd.removeAttribute('disabled',false);
+                } else {
+                    btnAdd.setAttribute('disabled',true);;
+                }
+                
+            });
+
+            let sectRight = createElem('section',{class:'section-sender'});
+            let multiSelSender = createElem('select',{multiple:true,id:"multi-sel-sender"});
+            sectRight.append(multiSelSender);
+            contentBlock.append(sectRight);
+            multiSelSender.addEventListener('mouseup',function(){
+                if (multiSelSender.selectedOptions.length > 0) {
+                    btnRemove.removeAttribute('disabled',false);
+                } else {
+                    btnRemove.setAttribute('disabled',true);;
+                }
+                
+            });
+            btnAdd.addEventListener('click',function(){
+                let options = Array.from(multiSel.selectedOptions);
+                packages_sended = options.map(option => option.value);
+                Object.entries(options).forEach(([key,val])=>{
+                    let optgroup = multiSelSender.querySelector(`optgroup[data-date="${val.getAttribute('data-date')}"]`);
+                    console.log(val.getAttribute('data-date'));
+                    if(!optgroup){
+                        let opt = createElem('optgroup',{label:`дата пр-ва ${val.getAttribute('data-date')}:`,class:"label-multiple","data-date":`${val.getAttribute('data-date')}`});
+                        multiSelSender.append(opt);
+                        multiSelSender.append(val);
+                    }else{
+                        let opt = multiSelSender.querySelector(`optgroup[data-date="${val.getAttribute('data-date')}"]`);
+                        opt.after(val);
+                    }
+                });
+            });
+            btnRemove.addEventListener('click',function(){
+                let options = Array.from(multiSelSender.selectedOptions);
+                packages_sended = options.map(option => option.value);
+                Object.entries(options).forEach(([key,val])=>{
+                    let optgroup = multiSel.querySelector(`optgroup[data-date="${val.getAttribute('data-date')}"]`);
+                    console.log(val.getAttribute('data-date'));
+                    if(!optgroup){
+                        let opt = createElem('optgroup',{label:`дата пр-ва ${val.getAttribute('data-date')}:`,class:"label-multiple","data-date":`${val.getAttribute('data-date')}`});
+                        multiSel.append(opt);
+                        multiSel.append(val);
+                    }else{
+                        let opt = multiSel.querySelector(`optgroup[data-date="${val.getAttribute('data-date')}"]`);
+                        opt.after(val);
+                    }
+                });
+            });
+
+
+            wrap.append(block);
+        });
+        const sections = document.querySelectorAll('.section-handle')
+
+        sections.forEach((section) => {
+        const handle = section.querySelector('a.handle')
+        const content = section.querySelector('div.content-codes')
+
+        handle.addEventListener('mousedown', (event) => {
+            event.preventDefault()
+            console.log(event);
+            const drag = (event) => {
+            event.preventDefault()
+
+            const top = (100 * event.pageY) / window.innerHeight
+            const bottom = 100 - top
+                console.log(top,bottom);
+            content.style.gridTemplateRows = `minmax(200px, ${top}%) minmax(200px, ${bottom}%)`
+            handle.style.top = `max(200px, ${top}%)`
+            }
+
+            const mouseup = (event) => {
+            event.preventDefault()
+
+            document.removeEventListener('mousemove', drag)
+            document.removeEventListener('mouseup', mouseup)
+            }
+
+            document.addEventListener('mousemove', drag)
+            document.addEventListener('mouseup', mouseup)
+        })
+
+        handle.addEventListener('click', (event) => {
+            event.preventDefault()
+        })
+        })
+
+
+    });
+    function createElem(tag,options,textcontent=null){
+        let el = document.createElement(tag);
+        for (key in options){
+        el.setAttribute(key,options[key]);
+        }
+        if(textcontent){
+        el.textContent = textcontent;
+        }
+        return el;
+    }
+    function getCookie(name) {
+        var cookieValue = null;
+        if (document.cookie && document.cookie !== '') {
+            var cookies = document.cookie.split(';');
+            for (var i = 0; i < cookies.length; i++) {
+                var cookie = jQuery.trim(cookies[i]);
+                // Does this cookie string begin with the name we want?
+                if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                    cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                    break;
+                }
+            }
+        }
+        return cookieValue;
+    }
+</script>
+  {% endblock custom_js %}

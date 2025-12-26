@@ -1,0 +1,170 @@
+ {% load static %}
+<!DOCTYPE html>
+<html lang="ru">
+  <head> 
+	<link rel="manifest" id="my-manifest-placeholder">
+	<script type="text/javascript">
+	var myDynamicManifest = {
+		  "name": "Агрегация ЧЗ ГТФ", 
+		  "description": "Агрегация монотоварных упаковок Datamatrix Сканер ЧЗ ГТФ", 
+		  "start_url": window.location.href, 
+		  "lang": "ru", 
+		  "short_name":"Агрегация ЧЗ ГТФ",
+		  "display": "fullscreen", 
+		  "theme_color": "#fba883",
+		  "background_color": "#fba883",
+		  "orientation": "portrait",
+		  "scope": "https://ar-t.site/my/project/double/",
+		  "id":window.location.href, 
+		  "icons": [ 
+			{ 
+			  "src": "https://ar-t.site/static/my/img/ch_z_icon.png", 
+			  "sizes": "192x192", 
+			  "type": "image/png" 
+			} 
+		  ], 
+		  "screenshots": [ 
+			{ 
+			  "src": "https://ar-t.site/static/my/img/ch_z_icon_920_1280.png", 
+			  "sizes": "920x1280", 
+			  "type": "image/png",
+			  "form_factor": "narrow"
+			}, 
+			{ 
+			  "src": "https://ar-t.site/static/my/img/ch_z_icon_1280_920.png", 
+			  "sizes": "1280x920", 
+			  "type": "image/png",
+			  "form_factor": "wide"
+			} 
+		  ] 
+		}
+
+		const stringManifest = JSON.stringify(myDynamicManifest);
+		const blob = new Blob([stringManifest], {type: 'application/json'});
+		const manifestURL = URL.createObjectURL(blob);
+		document.querySelector('#my-manifest-placeholder').setAttribute('href', manifestURL);
+
+	</script>
+	<meta name="mobile-web-app-capable" content="yes"> 
+	<meta name="apple-mobile-web-app-capable" content="yes"> 
+	<meta name="application-name" content="AR-T"> 
+	<meta name="apple-mobile-web-app-title" content="AR-T"> 
+	<meta name="msapplication-starturl" content="/"> 
+	<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"> 
+
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+	<meta name="Publisher" content="AR-T">
+	<meta name="Author-Corporate" content="https://ar-t.site/">
+	<meta name="MSSmartTagsPreventParsing" content="true">
+	<meta http-equiv="X-UA-Compatible" content="IE=edge">
+	<meta name="robots" content="index">
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+	<title>Сканер дублей</title>
+	<meta name="canonical" content="https://krashlavash.ru/">
+	<meta name="description" content="Агрегация КМ ЧЗ">
+	<meta name="og:title" property="og:title" content="Агрегация КМ ЧЗ">
+	<meta name="keywords" content="Агрегация КМ ЧЗ" />
+	<meta property="og:type" content="website" />
+	<meta property="og:url" content="https://krashlavash.ru/" />
+	<meta property="og:image" content="/media/ar-t-qr.jpg" />
+	<meta property="og:description" content="Агрегация КМ ЧЗ" />
+	<meta property="og:locale" content="ru" />
+	<link rel="icon" href={% static "favicon.ico" %} type="image/x-icon">
+	<link rel="shortcut icon" href={% static "favicon.ico" %} type="image/x-icon">
+	<link rel="apple-touch-icon" href="/static/home/img/logo.png" />
+	
+	<link rel="stylesheet" href={% static "app/css/fontawesome.css" %}>
+	<link rel="stylesheet" href={% static "app/css/duotone.css" %}>
+	<link rel="stylesheet" href={% static "app/css/brands.min.css" %}>
+	<link rel="preconnect" href="https://fonts.googleapis.com">
+	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+	<link href="https://fonts.googleapis.com/css2?family=Montserrat+Alternates:ital,wght@0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&family=Montserrat:wght@100;400;700&display=swap" rel="stylesheet">
+	<link rel="stylesheet" href={% static "app/css/agri.css" %}>
+	<script type="text/javascript" src={% static "app/js/jquery.min.js" %} charset="utf-8"></script>
+	<script type="text/javascript" src="/static/app/js/jquery.touchSwipe.min.js"></script>
+	<script type="text/javascript" src={% static "app/js/anime.min.js" %}></script>
+	<script src={% static "app/js/html5-qrcode.js" %} type="text/javascript"></script>
+  </head>
+  <body>
+<content>
+		<div id="date-create-wrapper" class="hidden">
+			<div><label>Укажите ТМ, Вкус и вес</label><input type="text" id="nameTastes"></div>
+			<div><label>Укажите дату производства</label><input type="date" id="dateCreate"></div>
+			<div class="btn-export">
+				<button id="saveButton">Сохранить</button>
+				<button id="shareButton">Отправить</button>
+				<button id="backButton">Отмена</button>
+			</div>
+		</div>
+		<div id="shared">
+			<!-- <i class="fa-duotone fa-solid fa-share-nodes shared-show"></i> -->
+			<!-- <div class="shared-block"> -->
+				<!-- <button id="shareApp">Поделиться</button> -->
+				<!-- <img src="/static/my/img/qr_chestn_znak.png" class="img-share-qr" /> -->
+				<!-- <i class="fa-duotone fa-solid fa-xmark-large close-shared"></i> -->
+			<!-- </div> -->
+			<button id="exportButton" class="btn-top-menu"><i class="fa-duotone fa-solid fa-file-export"></i></button>
+			<button id="startButton"><i class="fa-duotone fa-solid fa-camera"></i></button>
+			<button id="textButton" class="hidden"><i class="fa-duotone fa-solid fa-pencil"></i></button>
+			<select id="selCounterPac">
+				<option value="0" disabled selected>--шт--</option>
+				<option value="4">- 4 шт -</option>
+				<option value="10">- 10 шт -</option>
+				<option value="12">- 12 шт -</option>
+				<option value="16">- 16 шт -</option>
+				<option value="24">- 24 шт -</option>
+			</select>
+			<button id="resetButton" class="btn-top-menu"><i class="fa-duotone fa-solid fa-trash"></i></button>
+		</div>
+	<div id="scanner">
+		<p class="infoTopLbl"><label id="infoTopLbl" >Введите код паллета</label><br/><counter>0</counter></p>
+		<tastes>ТМ и вкус</tastes>
+		<div id="div-inp">
+			<input type="text" id="input-code" value="" /><br/>
+		</div>
+		<div id="reader"></div>
+	</div>
+		<div id="block-btn">
+			<div id="result"><result></result><i class="fa-duotone fa-solid fa-clipboard" id="clipboard"></i></div> 
+			<div id="info">
+				<div>Всего пачек: <i id="counter">0</i></div>
+				<div>Всего коробок: <i id="counterPac">0</i></div>
+				<!-- <span id="rection"> -->
+					<!-- <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"> -->
+					  <!-- <circle fill="grey" cx="50" cy="50" r="50" /> -->
+					<!-- </svg> -->
+				<!-- </span> -->
+			</div>
+		<div id="btns">
+			<!-- <button id="resetButton">Сброс</button><br/> -->
+			<!-- <button id="importButton">Импорт</button><input type="file" id="fileInput" style="display: none;"><br/> -->
+			<!-- <button id="exportButton">Экспорт</button> -->
+		</div>
+			<div id="sourceSelectPanel" style="display:none">
+				<select id="sourceSelect" style="max-width:400px">
+				<option disabled selected value=0>-- Выбор камеры --</option>
+				</select>
+			</div>
+		</div>
+</content>
+<!-- <script type="text/javascript" src="https://unpkg.com/@zxing/library@latest/umd/index.min.js"></script> -->
+<!-- <script type="text/javascript" src="https://unpkg.com/@zxing/browser@latest/umd/index.min.js"></script> -->
+<!-- <script type="text/javascript" src={% static "my/js/adapter-latest.js" %} ></script> -->
+<script type="text/javascript" src={% static "my/js/agri.js" %} charset="utf-8" defer></script>
+
+{% if request.user.is_authenticated %}
+<script src="//cdn.jsdelivr.net/npm/eruda"></script>
+<script type="text/javascript">
+
+(function () { 
+    var script =  document.createElement('script');
+    script.src="//cdn.jsdelivr.net/npm/eruda"; 
+    document.body.appendChild(script);
+    script.onload = function () { 
+        eruda.init();
+    }
+})();
+	</script>
+{% endif %}
+ </body>
+</html>

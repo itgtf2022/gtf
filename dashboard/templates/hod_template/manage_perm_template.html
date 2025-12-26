@@ -1,0 +1,87 @@
+{% extends 'hod_template/base_template.html' %}
+
+{% load static %}
+{% block title %}Разрешения | Панель управления{% endblock title %}
+{% block page_title %}
+    Разрешения
+{% endblock page_title %}
+
+{% block main_content %}
+
+
+<section class="content">
+        <div class="container-fluid">
+
+            <a class="btn btn-primary" href="{% url 'add_perm' %}" role="button">+ Добавить</a> <br/>&nbsp;
+
+            {% if messages %}
+                                <div class="form-group">
+                                <div class="col-12">
+                                    {% for message in messages %}
+                                    {% if message.tags == "error" %}
+                                        <div class="alert alert-danger alert-dismissible fade show" role="alert" style="margin-top: 10px;">
+                                        {{ message }}
+                                        <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                                            <span aria-hidden="true">&times;</span>
+                                        </button>
+                                        </div>
+                                    {% elif message.tags == "success" %}
+                                        <div class="alert alert-success alert-dismissible fade show" role="alert" style="margin-top: 10px;">
+                                        {{ message }}
+                                        <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                                            <span aria-hidden="true">&times;</span>
+                                        </button>
+                                        </div>
+                                    {% endif %}
+                                    {% endfor %}
+                                </div>
+                                </div>
+                                {% endif %}
+                                
+
+            <div class="row">
+
+                    <!-- general form elements -->
+                    <div class="card">
+                        {% comment %} <div class="card-header">
+                            <h3 class="card-title">Детали записи</h3>
+
+                            <div class="card-tools">
+                            <div class="input-group input-group-sm" style="width: 150px;">
+                                <input type="text" name="table_search" class="form-control float-right" placeholder="Search">
+
+                                <div class="input-group-append">
+                                <button type="submit" class="btn btn-default"><i class="fas fa-search"></i></button>
+                                </div>
+                            </div>
+                            </div>
+                        </div> {% endcomment %}
+                        <!-- /.card-header -->
+                        <div class="card-body ">
+                            {% for perm in perms %}
+                                <div class="permision-card">
+                                    <strong>ID: {{perm.id}}, key: {{perm.key}}</strong>
+                                    <div class="permision-card-header">
+                                        <b>{{perm.name}}</b>
+                                    </div>
+                                    <div class="perision-card-group">Группа: {{perm.groups.name}}</div>
+                                    <div class="permision-card-about">
+                                        <blockquote>{{perm.about}}</blockquote>
+                                    </div>
+                                    <div>
+                                        <a href="{% url 'edit_perm' perm.id %}" class="btn btn-success">Изменить</a> 
+                                        <a href="{% url 'delete_perm' perm.id %}" class="btn btn-danger">Удалить</a>
+                                    </div>
+                                </div>
+                            {% endfor %}
+                        </div>
+                        <!-- /.card-body -->
+                    </div>
+                    <!-- /.card -->
+
+            </div>
+
+        </div><!-- /.container-fluid -->
+      </section>
+
+  {% endblock main_content %}

@@ -1,0 +1,110 @@
+{% extends 'hod_template/base_template.html' %}
+
+{% load static %}
+{% load customtags %}
+{% block title %}Заказчики | Панель управления{% endblock title %}
+{% block page_title %}
+    Заказчики
+{% endblock page_title %}
+
+{% block main_content %}
+
+
+<section class="content">
+        <div class="container-fluid">
+
+            
+
+            {% if messages %}
+                                <div class="form-group">
+                                <div class="col-12">
+                                    {% for message in messages %}
+                                    {% if message.tags == "error" %}
+                                        <div class="alert alert-danger alert-dismissible fade show" role="alert" style="margin-top: 10px;">
+                                        {{ message }}
+                                        <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                                            <span aria-hidden="true">&times;</span>
+                                        </button>
+                                        </div>
+                                    {% elif message.tags == "success" %}
+                                        <div class="alert alert-success alert-dismissible fade show" role="alert" style="margin-top: 10px;">
+                                        {{ message }}
+                                        <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                                            <span aria-hidden="true">&times;</span>
+                                        </button>
+                                        </div>
+                                    {% endif %}
+                                    {% endfor %}
+                                </div>
+                                </div>
+            {% endif %}
+                                
+
+            <div class="row">
+
+                    <!-- general form elements -->
+                    <div class="card card-primary">
+                        <div class="card-header">
+                            <span class="card-title">
+                                Заказчики&nbsp;
+                                <a class="btn btn-add" href="{% url 'add_customers' %}" role="button">
+                                    <i class="nav-icon fas fa-plus"></i>
+                                </a>
+                            </span>
+
+                            <div class="card-tools">
+                            <div class="input-group input-group-sm" style="width: 150px;">
+                                <input type="text" name="table_search" class="form-control float-right" placeholder="Search">
+
+                                <div class="input-group-append">
+                                <button type="submit" class="btn btn-default"><i class="fas fa-search"></i></button>
+                                </div>
+                            </div>
+                            </div>
+                        </div>
+                        <!-- /.card-header -->
+                        <div class="card-body">
+                                {% comment %} {% " " as tm_old %} {% endcomment %}
+                                    {% for customer in customers %}
+                                    {% comment %} {% package.trade_marks as tm %}
+                                    {% if tm_old == tm %}
+                                    {% else %}
+                                    {% package.trade_marks as tm_old %}
+                                    <b>{{tm_old}}</b>
+                                    {% endif %} {% endcomment %}
+                                    <div class="permision-card">
+                                        <div class="permision-card-header flex-row">
+                                            <div>
+                                                <img class="pic-card" src="/media/{{customer.profile_pic}}">
+                                            </div>
+                                            <div>
+                                                <h5>{{customer}} - {{customer.name}}</h5>
+                                                <p>ИНН: {{customer.inn}}.<br/>Адрес: {{customer.address}} </p>
+                                                <p>
+                                                    {% for key,value in list_customers.items %}
+                                                    {% if key == customer.id %}
+                                                    {% for v in value %}
+                                                    ТМ {{v}};
+                                                    {% endfor %}
+                                                    {% endif %}
+                                                    {% endfor %}
+                                                </p>
+                                            </div>
+                                        </div>
+                                        <div>
+                                            <a href="{% url 'edit_customers' customer.id %}" class="btn btn-success">Изменить</a> 
+                                            <a href="{% url 'delete_customers' customer.id %}" class="btn btn-danger">Удалить</a>
+                                        </div>
+                                    </div>
+                                    {% endfor %}
+                        </div>
+                        <!-- /.card-body -->
+                    </div>
+                    <!-- /.card -->
+
+            </div>
+
+        </div><!-- /.container-fluid -->
+      </section>
+
+  {% endblock main_content %}

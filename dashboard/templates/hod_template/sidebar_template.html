@@ -1,0 +1,350 @@
+{% load static %}
+{% load customtags %}
+
+<aside class="main-sidebar sidebar-dark-primary elevation-4">
+      <!-- Brand Logo -->
+      <a href="{% url 'admin_home' %}" class="brand-link">
+        <img src="/media/logo.png" alt="Лого ООО ГТФ" class="brand-image img-circle elevation-3">
+        <span class="brand-text font-weight-light">ООО "ГТФ"</span>
+      </a>
+
+      <!-- Sidebar -->
+      <div class="sidebar">
+        <!-- Sidebar user panel (optional) -->
+        <div class="user-panel mt-3 pb-3 mb-3 d-flex">
+          <div class="image">
+            <img src='/media/{{request.user.user_profile_pic.name}}' class="img-circle elevation-2" alt="User Image">
+          </div>
+          <div class="info">
+            <a href="{% url 'admin_profile' %}" class="d-block">{% small_name user %}</a>
+          </div>
+        </div>
+
+        <!-- Sidebar Menu -->
+        <nav class="mt-2">
+          <ul class="nav nav-pills nav-sidebar flex-column" data-widget="treeview" role="menu" data-accordion="false">
+            <!-- Add icons to the links using the .nav-icon class
+                with font-awesome or any other icon font library -->
+
+            <li class="nav-item">
+              {% url 'admin_home' as admin_home %}
+              <a href="{{ admin_home }}" class="nav-link {% if request.path == admin_home %} active {% endif %}">
+                <i class="nav-icon fas fa-home"></i>
+                <p>
+                  Панель
+                </p>
+              </a>
+            </li>
+            <li class="nav-item dropdown">
+              <a class="nav-link dropdown-toggle" href="#" id="navbarDropdown" role="button" data-toggle="dropdown" aria-expanded="false">
+                <i class="nav-icon fas fa-users"></i>
+                <p>Пользователи</p>
+              </a>
+              <ul class="dropdown-menu" aria-labelledby="navbarDropdown">
+                <li class="dropdown-item couple-link">
+                  {% url 'manage_roles' as manage_roles %}
+                  {% url 'edit_roles' roles_id=id as edit_roles %}
+                  <a href="{{ manage_roles }}" class="couple-link-all nav-link {% if request.path == manage_roles %} active {% endif %} {% if request.path == edit_roles %} active {% endif %}">
+                    <i class="nav-icon fas fa-cog"></i>
+                    <p>
+                      Роли
+                    </p>
+                  </a>
+                  {% url 'add_roles' as add_roles %}
+                  <a href="{{ add_roles }}" class="couple-link-add nav-link {% if request.path == add_roles %} active {% endif %}">
+                    <i class="nav-icon fas fa-plus"></i>
+                  </a>
+                </li>
+                
+                <li class="dropdown-item couple-link">
+                  {% url 'manage_perm' as manage_perm %}
+                  {% url 'edit_perm' staff_id=id as edit_perm %}
+                  <a href="{{ manage_perm }}" class="couple-link-all nav-link {% if request.path == manage_perm %} active {% endif %} {% if request.path == edit_perm %} active {% endif %}">
+                    <i class="nav-icon fas fa-cogs"></i>
+                    <p>
+                      Разрешения
+                    </p>
+                  </a>
+                  {% url 'add_perm' as add_perm %}
+                  <a href="{{ add_perm }}" class="couple-link-add nav-link {% if request.path == add_perm %} active {% endif %}">
+                    <i class="nav-icon fas fa-plus"></i>
+                  </a>
+                </li>
+                
+                <li class="dropdown-item couple-link">
+                  {% url 'manage_pers' as manage_pers %}
+                  {% url 'edit_pers' pers_id=id as edit_pers %}
+                  <a href="{{ manage_pers }}" class="couple-link-all nav-link {% if request.path == manage_pers %} active {% endif %} {% if request.path == edit_pers %} active {% endif %}">
+                    <i class="nav-icon fas fa-chalkboard-teacher"></i>
+                    <p>
+                      Персонал
+                    </p>
+                  </a>
+                  {% url 'add_pers' as add_pers %}
+                  <a href="{{ add_pers }}" class="couple-link-add nav-link {% if request.path == add_pers %} active {% endif %}">
+                    <i class="nav-icon fas fa-plus"></i>
+                  </a>
+                </li>
+                
+              </ul>
+            </li>
+            
+            <li class="nav-item dropdown">
+              <a class="nav-link dropdown-toggle" href="#" id="navbarDropdown2" role="button" data-toggle="dropdown" aria-expanded="false">
+                <i class="nav-icon fas fa-industry"></i>
+                <p>Предприятие</p>
+              </a>
+              <ul class="dropdown-menu" aria-labelledby="navbarDropdown2">
+                <li class="dropdown-item couple-link">
+                  {% url 'manage_course' as manage_course %}
+                  {% url 'edit_course' course_id=id as edit_course %}
+                  <a href="{{ manage_course }}" class="couple-link-all nav-link {% if request.path == manage_course %} active {% endif %} {% if request.path == edit_course %} active {% endif %}">
+                    <i class="nav-icon fas fa-archive"></i>
+                    <p>
+                      Отделы
+                    </p>
+                  </a>
+                  {% url 'add_course' as add_course %}
+                  <a href="{{ add_course }}" class="couple-link-add nav-link {% if request.path == add_course %} active {% endif %}">
+                    <i class="nav-icon fas fa-plus"></i>
+                  </a>
+                </li>
+
+                <li class="dropdown-item couple-link">
+                  {% url 'manage_subject' as manage_subject %}
+                  {% url 'edit_subject' subject_id=id as edit_subject %}
+                  <a href="{{ manage_subject }}" class="couple-link-all nav-link {% if request.path == manage_subject %} active {% endif %} {% if request.path == edit_subject %} active {% endif %}">
+                    <i class="nav-icon fas fa-cubes"></i>
+                    <p>
+                      Объекты
+                    </p>
+                  </a>
+                  {% url 'add_subject' as add_subject %}
+                  <a href="{{ add_subject }}" class="couple-link-add nav-link {% if request.path == add_subject %} active {% endif %}">
+                    <i class="nav-icon fas fa-plus"></i>
+                  </a>
+                </li>
+
+              </ul>
+            </li>
+            
+            <li class="nav-item dropdown">
+              <a class="nav-link dropdown-toggle" href="#" id="navbarDropdown" role="button" data-toggle="dropdown" aria-expanded="false">
+                <i class="nav-icon fas fa-gavel"></i>
+                <p>Производство</p>
+              </a>
+              <ul class="dropdown-menu" aria-labelledby="navbarDropdown">
+
+                <li class="dropdown-item couple-link">
+                  {% url 'manage_tastes' as manage_tastes %}
+                  {% url 'edit_tastes' tastes_id=id as edit_tastes %}
+                  <a href="{{ manage_tastes }}" class="couple-link-all nav-link {% if request.path == manage_tastes %} active {% endif %} {% if request.path == edit_tastes %} active {% endif %}">
+                    <i class="nav-icon fas fa-cubes"></i>
+                    <p>
+                      Вкусы
+                    </p>
+                  </a>
+                  {% url 'add_tastes' as add_tastes %}
+                  <a href="{{ add_tastes }}" class="couple-link-add nav-link {% if request.path == add_tastes %} active {% endif %}">
+                    <i class="nav-icon fas fa-plus"></i>
+                  </a>
+                </li>
+
+                <li class="dropdown-item couple-link">
+                  {% url 'manage_trademarks' as manage_trademarks %}
+                  {% url 'edit_trademarks' trademarks_id=id as edit_trademarks %}
+                  <a href="{{ manage_trademarks }}" class="couple-link-all nav-link {% if request.path == manage_trademarks %} active {% endif %} {% if request.path == edit_trademarks %} active {% endif %}">
+                    <i class="nav-icon fas fa-cubes"></i>
+                    <p>
+                      ТМ
+                    </p>
+                  </a>
+                  {% url 'add_trademarks' as add_trademarks %}
+                  <a href="{{ add_trademarks }}" class="couple-link-add nav-link {% if request.path == add_trademarks %} active {% endif %}">
+                    <i class="nav-icon fas fa-plus"></i>
+                  </a>
+                </li>
+
+                <li class="dropdown-item couple-link">
+                  {% url 'manage_customers' as manage_customers %}
+                  {% url 'edit_customers' customers_id=id as edit_customers %}
+                  <a href="{{ manage_customers }}" class="couple-link-all nav-link {% if request.path == manage_customers %} active {% endif %} {% if request.path == edit_customers %} active {% endif %}">
+                    <i class="nav-icon fas fa-cubes"></i>
+                    <p>
+                      Заказчики
+                    </p>
+                  </a>
+                  {% url 'add_customers' as add_customers %}
+                  <a href="{{ add_customers }}" class="couple-link-add nav-link {% if request.path == add_customers %} active {% endif %}">
+                    <i class="nav-icon fas fa-plus"></i>
+                  </a>
+                </li>
+                
+                <li class="dropdown-item couple-link">
+                  {% url 'manage_orders' as manage_orders %}
+                  {% url 'edit_orders' orders_id=id as edit_orders %}
+                  <a href="{{ manage_orders }}" class="couple-link-all nav-link {% if request.path == manage_orders %} active {% endif %} {% if request.path == edit_orders %} active {% endif %}">
+                    <i class="nav-icon fas fa-cubes"></i>
+                    <p>
+                      Заказы
+                    </p>
+                  </a>
+                  {% url 'add_orders' as add_orders %}
+                  <a href="{{ add_orders }}" class="couple-link-add nav-link {% if request.path == add_orders %} active {% endif %}">
+                    <i class="nav-icon fas fa-plus"></i>
+                  </a>
+                </li>
+                
+                <li class="dropdown-item couple-link">
+                  {% url 'manage_packages' as manage_packages %}
+                  {% url 'edit_packages' packages_id=id as edit_packages %}
+                  <a href="{{ manage_packages }}" class="couple-link-all nav-link {% if request.path == manage_packages %} active {% endif %} {% if request.path == edit_packages %} active {% endif %}">
+                    <i class="nav-icon fas fa-cubes"></i>
+                    <p>
+                      Упаковки
+                    </p>
+                  </a>
+                  {% url 'add_packages' as add_packages %}
+                  <a href="{{ add_packages }}" class="couple-link-add nav-link {% if request.path == add_packages %} active {% endif %}">
+                    <i class="nav-icon fas fa-plus"></i>
+                  </a>
+                </li>
+
+                <li class="dropdown-item couple-link">
+                  {% url 'manage_plane' as manage_plane %}
+                  {% url 'edit_plane' plane_id=id as edit_plane %}
+                  <a href="{{ manage_plane }}" class="couple-link-all nav-link {% if request.path == manage_plane %} active {% endif %} {% if request.path == edit_plane %} active {% endif %}">
+                    <i class="nav-icon fas fa-chart-bar"></i>
+                    <p>
+                      План произ-ва
+                    </p>
+                  </a>
+                  {% url 'edit_plane' as edit_plane %}
+                  <a href="{{ edit_plane }}" class="couple-link-add nav-link {% if request.path == edit_plane %} active {% endif %}">
+                    <i class="nav-icon fas fa-plus"></i>
+                  </a> 
+                </li>
+
+                <li class="dropdown-item couple-link">
+                  {% url 'manage_code' as manage_code %}
+                  {% url 'edit_code' code_id=id as edit_code %}
+                  <a href="{{ manage_code }}" class="couple-link-all nav-link {% if request.path == manage_code %} active {% endif %} ">
+                    <i class="nav-icon fas fa-qrcode"></i>
+                    <p>
+                      КМ ЧЗ
+                    </p>
+                  </a>
+                  {% url 'edit_code' as edit_code %}
+                  <a href="{{ edit_code }}" class="couple-link-add nav-link {% if request.path == edit_code %} active {% endif %}">
+                    <i class="nav-icon fas fa-plus"></i>
+                  </a> 
+                </li>
+                <li class="dropdown-item couple-link">
+                  {% url 'manage_session' as manage_session %}
+                  {% url 'edit_session' session_id=id as edit_session %}
+                  <a href="{{ manage_session }}" class="couple-link-all nav-link {% if request.path == manage_session %} active {% endif %} {% if request.path == edit_session %} active {% endif %}">
+                    <i class="nav-icon fas fa-chart-line"></i>
+                    <p>
+                      Графики
+                    </p>
+                  </a>
+                  {% url 'add_session' as add_session %}
+                  <a href="{{ add_session }}" class="couple-link-add nav-link {% if request.path == add_session %} active {% endif %}">
+                    <i class="nav-icon fas fa-plus"></i>
+                  </a>
+                </li>
+
+                <li class="dropdown-item couple-link">
+                  {% url 'admin_view_attendance' as admin_view_attendance %}
+                  <a href="{{ admin_view_attendance }}" class="nav-link {% if request.path == admin_view_attendance %} active {% endif %}">
+                    <i class="nav-icon fas fa-calendar-alt"></i>
+                    <p>
+                      View Attendance
+                    </p>
+                  </a>
+                </li>
+
+                <li class="dropdown-item couple-link">
+                  {% url 'student_feedback_message' as student_feedback_message %}
+                  <a href="{{ student_feedback_message }}" class="nav-link {% if request.path == student_feedback_message %} active {% endif %}">
+                    <i class="nav-icon fas fa-th"></i>
+                    <p>
+                      Student Feedback
+                    </p>
+                  </a>
+                </li>
+
+                <li class="dropdown-item couple-link">
+                  {% url 'staff_feedback_message' as staff_feedback_message %}
+                  <a href="{{ staff_feedback_message }}" class="nav-link {% if request.path == staff_feedback_message %} active {% endif %}">
+                    <i class="nav-icon fas fa-th"></i>
+                    <p>
+                      Stafff Feedback
+                    </p>
+                  </a>
+                </li>
+
+                <li class="dropdown-item couple-link">
+                  {% url 'student_leave_view' as student_leave_view %}
+                  <a href="{{ student_leave_view }}" class="nav-link {% if request.path == student_leave_view %} active {% endif %}">
+                    <i class="nav-icon fas fa-th"></i>
+                    <p>
+                      Student Leave
+                    </p>
+                  </a>
+                </li>
+
+                <li class="dropdown-item couple-link">
+                  {% url 'staff_leave_view' as staff_leave_view %}
+                  <a href="{{ staff_leave_view }}" class="nav-link {% if request.path == staff_leave_view %} active {% endif %}">
+                    <i class="nav-icon fas fa-th"></i>
+                    <p>
+                      Staff Leave
+                    </p>
+                  </a>
+                </li>
+              </ul>
+			</li>
+        
+            <li class="nav-item dropdown">
+              <a class="nav-link dropdown-toggle" href="#" id="navbarDropdown2" role="button" data-toggle="dropdown" aria-expanded="false">
+                <i class="nav-icon fas fa-qrcode"></i>
+                <p>Приложения</p>
+              </a>
+              <ul class="dropdown-menu" aria-labelledby="navbarDropdown2">
+                <li class="dropdown-item couple-link">
+                  <a href="/dashboard/app/agri" class="couple-link-all nav-link">
+                    <i class="nav-icon fas fa-cubes"></i>
+                    <p>
+                      Агрегация
+                    </p>
+                  </a>
+                </li>
+
+                <li class="dropdown-item couple-link">
+                  <a href="/dashboard/app/agr" class="couple-link-all nav-link">
+                    <i class="nav-icon fas fa-archive"></i>
+                    <p>
+                      Набор коробок
+                    </p>
+                  </a>
+                </li>
+
+                <li class="dropdown-item couple-link">
+                  <a href="/dashboard/app/double" class="couple-link-all nav-link ">
+                    <i class="nav-icon fas fa-qrcode"></i>
+                    <p>
+                      Поиск дублей
+                    </p>
+                  </a>
+                </li>
+              </ul>
+            </li>
+            
+          </ul>
+		
+		</nav>
+        <!-- /.sidebar-menu -->
+      </div>
+      <!-- /.sidebar -->
+    </aside>

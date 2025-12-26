@@ -1,0 +1,102 @@
+{% extends 'hod_template/base_template.html' %}
+{% load static %}
+
+{% block title %}Изменить заказчика | Панель управления{% endblock title %}
+{% block page_title %}
+    Изменить заказчика: <br/> {{ customers }}
+{% endblock page_title %}
+
+{% block main_content %}
+
+
+<section class="content">
+        <div class="container-fluid">
+
+            <div class="row">
+                <div class="col-md-12">
+                    <!-- general form elements -->
+                    <div class="card card-primary">
+                    <div class="card-header">
+                        <h3 class="card-title">Изменить заказчика</h3>
+                    </div>
+                    <!-- /.card-header -->
+                    <!-- form start -->
+                    <form role="form" method="POST" action="{% url 'edit_customers_save' %}" enctype="multipart/form-data">
+                        {% csrf_token %}
+
+                        
+                                {% comment %} Display Messages {% endcomment %}
+                                {% if messages %}
+                                <div class="form-group">
+                                <div class="col-12">
+                                    {% for message in messages %}
+                                    {% if message.tags == "error" %}
+                                        <div class="alert alert-danger alert-dismissible fade show" role="alert" style="margin-top: 10px;">
+                                        {{ message }}
+                                        <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                                            <span aria-hidden="true">&times;</span>
+                                        </button>
+                                        </div>
+                                    {% elif message.tags == "success" %}
+                                        <div class="alert alert-success alert-dismissible fade show" role="alert" style="margin-top: 10px;">
+                                        {{ message }}
+                                        <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                                            <span aria-hidden="true">&times;</span>
+                                        </button>
+                                        </div>
+                                    {% endif %}
+                                    {% endfor %}
+                                </div>
+                                </div>
+                                {% endif %}
+                            
+
+                        <div class="card-body">
+                            <div class="form-group">
+                                <label>Наименование</label>
+                                <input type="text" class="form-control" name="name" id="id_name" value="{{customers.name}}">
+                            </div>
+                            <div class="form-group">
+                                <label>Наименование короткое</label>
+                                <input type="text" class="form-control" name="smallname" value="{{customers.small_name}}">
+                            </div>
+                            <div class="form-group">
+                                <label>ИНН</label>
+                                <input type="text" class="form-control" name="inn" id="id_inn" value="{{customers.inn}}">
+                            </div>
+                            <div class="form-group">
+                                <label>Адрес</label>
+                                <input type="text" class="form-control" name="address" id="id_address" value="{{customers.address}}">
+                            </div>
+                            <div class="form-group">
+                                <label>ТМ</label>
+                                <select class="form-control" name="trademarks" multiple>
+                                    {% for trademark in trademarks %}
+                                        <option value="{{ trademark.id }}"{% if trademark in tm_customer %} selected {% endif %}>{{ trademark }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label><img class="small-profile-pic" src="/media/{{ customers.profile_pic }}">Логотип</label><br/>
+                                <input type="file" class="img-file" name="file" accept="image/png, image/jpeg" />
+                            </div>
+
+                        </div>
+                        <!-- /.card-body -->
+
+                        <div class="card-footer">
+                        <button type="submit" class="btn btn-primary" name="customers_id" value={{id}}>Обновить</button>
+                        {% url 'manage_customers' as manage_customers %}
+                        <a href="{{manage_customers}}">Назад</a>
+                        </div>
+                    </form>
+                    </div>
+                    <!-- /.card -->
+
+                </div>
+            </div>
+
+        </div><!-- /.container-fluid -->
+      </section>
+
+  {% endblock main_content %}

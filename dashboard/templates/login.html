@@ -1,0 +1,103 @@
+{% extends 'base.html' %}
+{% load static %} 
+
+{% block content %}
+
+    <body class="hold-transition login-page">
+<div class="login-box">
+  <div class="login-logo">
+    <a href="{% url 'home_index' %}"><b>ООО "ГТФ" </b></a><br/><a href="{% url 'login' %}">Панель управления</a>
+  </div>
+  <!-- /.login-logo -->
+  <div class="card">
+    <div class="card-body login-card-body">
+      <p class="login-box-msg">Вход для сотрудников ООО "ГТФ"</p>
+
+      <form action="{% url 'doLogin' %}" method="POST">
+      {% csrf_token %}
+        <div class="input-group mb-3">
+          <select class="select-login-view form-control" id="select-login-view">
+            <option value="phone" selected>Вход по номеру телефона</option>
+            <option value="login">Вход по логину</option>
+          </select>
+          <div class="input-group-append">
+            <div class="input-group-text">
+              <span class="fas fa-chevron-down"></span>
+            </div>
+          </div>
+        </div>
+        <div class="input-group mb-3" id="phone-view">
+          <input type="phone" class="form-control" placeholder="Номер телефона" name="phone" id="id_phone">
+          <div class="input-group-append">
+            <div class="input-group-text">
+              <span class="fas fa-phone"></span>
+            </div>
+          </div>
+        </div>
+        <div class="input-group mb-3 hidden" id="login-view">
+          <input type="login" class="form-control" placeholder="Логин" name="login" id="id_login">
+          <div class="input-group-append">
+            <div class="input-group-text">
+              <span class="fas fa-user"></span>
+            </div>
+          </div>
+        </div>
+        <div class="input-group mb-3">
+          <input type="password" class="form-control" placeholder="Пароль" name="password">
+          <div class="input-group-append">
+            <div class="input-group-text">
+              <span class="fas fa-lock"></span>
+            </div>
+          </div>
+        </div>
+
+          <div class="mb-3">
+            <button type="submit" class="btn btn-primary btn-block">Вход</button>
+          </div>
+
+          {% comment %} <div class="col-12 text-center">
+            <a href="{% url 'password_reset' %}">Reset Password</a>
+          </div>  {% endcomment %}
+
+          {% comment %} Display Messages {% endcomment %}
+          {% if messages %}
+          <div class="col-12">
+            {% for message in messages %}
+              {% if message.tags == "error" %}
+                <div class="alert alert-danger alert-dismissible fade show" role="alert" style="margin-top: 10px;">
+                  {{ message }}
+                  <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                  </button>
+                </div>
+              {% endif %}
+            {% endfor %}
+          </div>
+          {% endif %}
+
+          <!-- /.col -->
+        </div>
+      </form>
+
+
+  </div>
+</div>
+<!-- /.login-box -->
+
+{% endblock %}
+{% block custom_js %}
+<script type="text/javascript">
+  let change = "phone";
+  $(document).ready(function(){
+    $("#id_phone").inputmask("+7 (999) 999-99-99");
+    $("#select-login-view").on("change",function(){
+      if($(this).val() != change){
+        $("#"+change+"-view").toggleClass("hidden");
+        $("#id_"+change).val("");
+        change = $(this).val();
+        $("#"+change+"-view").toggleClass("hidden");
+      }
+    });
+  });
+</script>
+{% endblock custom_js %}

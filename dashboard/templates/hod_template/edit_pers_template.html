@@ -1,0 +1,224 @@
+{% extends 'hod_template/base_template.html' %}
+
+{% load static %}
+{% load customtags %}
+
+{% block title %}Изменить пользователя | Username: {{ pers.username }} | Панель управления{% endblock title %}
+{% block page_title %}
+    Изменить пользователя | Username: {{ pers.username }}
+{% endblock page_title %}
+
+{% block main_content %}
+
+
+<section class="content">
+        <div class="container-fluid">
+
+            <div class="row">
+                <div class="col-md-12">
+                    <!-- general form elements -->
+                    <div class="card card-primary">
+                    <div class="card-header">
+                        <h3 class="card-title">Изменить: {{ pers.username }}</h3>
+                    </div>
+                    <!-- /.card-header -->
+                    <!-- form start -->
+                    <form role="form" method="POST" action="{% url 'edit_pers_save' %}" enctype="multipart/form-data">
+                        {% csrf_token %}
+
+                        
+                                {% comment %} Display Messages {% endcomment %}
+                                {% if messages %}
+                                    <div class="form-group">
+                                    <div class="col-12">
+                                        {% for message in messages %}
+                                        {% if message.tags == "error" %}
+                                            <div class="alert alert-danger alert-dismissible fade show" role="alert" style="margin-top: 10px;">
+                                            {{ message }}
+                                            <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                                                <span aria-hidden="true">&times;</span>
+                                            </button>
+                                            </div>
+                                        {% elif message.tags == "success" %}
+                                            <div class="alert alert-success alert-dismissible fade show" role="alert" style="margin-top: 10px;">
+                                            {{ message }}
+                                            <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                                                <span aria-hidden="true">&times;</span>
+                                            </button>
+                                            </div>
+                                        {% endif %}
+                                        {% endfor %}
+                                    </div>
+                                    </div>
+                                {% endif %}
+                            
+
+                        <div class="card-body">
+                            <div>
+                                <div class="form-group">
+                                    <label>Username</label>
+                                    <input type="text" class="form-control" name="username" value="{{ pers.username }}">
+                            <div class="form-group">
+                                <label><img class="small-profile-pic" src="/media/{{ pers.user_profile_pic }}">Фото</label><br/>
+                                <input type="file" class="img-file" name="file" accept="image/png, image/jpeg" />
+                            </div>
+                                </div>
+                                <div class="form-group">
+                                    <label>Роль пользователя в панели</label>
+                                    <select class="form-control" name="user_type">
+                                        <option selected disabled>--Обязательно--</option>
+                                        {% for type in list_types %}
+                                        
+                                        {% check_perm user.user_permision 'full' as perm %}
+                                        {% if perm and type.id == 1 %}
+                                        <option value={{type.id}} {% if type.id == pers.user_type.id %}selected{% endif %}>{{type.name}}</option>
+                                        {% else %}
+                                        <option value={{type.id}} {% if type.id == pers.user_type.id %}selected{% endif %}>{{type.name}}</option>
+                                        {% endif %}
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                            </div>
+                            <div>
+                                <div class="form-group">
+                                <label>Имя</label>
+                                <input type="text" class="form-control" name="first_name" value="{{ pers.first_name }}">
+                                </div>
+                                <div class="form-group">
+                                <label>Отчество</label>
+                                <input type="text" class="form-control" name="three_name" value="{{ pers.three_name }}">
+                                </div>
+                                <div class="form-group">
+                                <label>Фамилия</label>
+                                <input type="text" class="form-control" name="last_name" value="{{ pers.last_name }}">
+                                <input type="hidden" name="pers_id" value="{{ id }}" />
+                                </div>
+                            </div>
+                            <div>
+                                <div class="form-group">
+                                    <label>Email</label>
+                                    <input type="email" class="form-control" name="email" value="{{ pers.email }}">
+                                </div>
+                                <div class="form-group">
+                                    <label>Телефон</label>
+                                    <input type="phone" class="form-control" id="id_phone" name="user_phone" value="{{ pers.user_phone }}" />
+                                </div>
+                                <div>
+                                    <label>Адрес</label>
+                                    <textarea class="form-control" name="user_address">{{ pers.user_address }}</textarea>
+                                </div>
+                            </div>
+                            <div class="form-group flex-row flex-between">
+                                <div>
+                                    <label>Устроен(а)</label>
+                                    <input type="date" class="form-control" name="user_start_date" value="{{pers.user_start_date|date:'Y-m-d'}}">
+                                </div>
+                                <div>
+                                    <label>Уволен(а)</label>
+                                    <input type="date" class="form-control" name="user_end_date" value="{{pers.user_end_date|date:'Y-m-d'}}">
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label>Комментарий</label>
+                                <textarea class="form-control" name="user_comment">{{ pers.user_comment }}</textarea>
+                            </div>
+
+                            <div class="form-group">
+                                <label>Пароль, если нужно сменить</label>
+                                <input type="password" class="form-control" name="password" value="">
+                            </div>
+
+                        </div>
+                        {% check_perm user.user_permision 'full' as perm %}
+                        {% if perm %}
+                            <textarea class="hidden" id="id_permisions" name="user_permision">{{pers.user_permision|replace_apos}}</textarea>
+                        <!-- /.card-body -->
+                            <div class="form-group-perms">
+                                <label>Разрешения в панели</label>
+                                <div id="grid_perms">
+                                    {% for cat,perm in list_perms.items %}
+                                    <fieldset class="perm-group-fieldset">
+                                        <legend>{{cat}}</legend>
+                                        {% for k,p in perm.items %}
+                                        <div class="rform-group check-group">
+                                        <label for="radio_{{p.key}}" class="radio-perm-label" value="{{p.key}}">{{p.name}}</label>
+                                        {% checked_perm pers.user_permision p.key as checked_perm_res %}
+                                        <input type="checkbox" class="radio-perm" id="radio_{{p.key}}" name="radio_{{p.key}}" value="{{p.key}}" {% if checked_perm_res %}checked{% endif %}/>
+                                        </div>
+                                        {% endfor %}
+                                    </fieldset>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                        {% endif %}
+                        <div class="card-footer">
+                        <button type="submit" class="btn btn-primary">Обновить</button>
+                        {% url "manage_pers" as manage_pers %}
+                        <a href="{{manage_pers}}">Назад</a>
+                        </div>
+                    </form>
+                    </div>
+                    <!-- /.card -->
+
+                </div>
+            </div>
+
+        </div><!-- /.container-fluid -->
+      </section>
+
+  {% endblock main_content %}
+
+  {% block custom_css %}
+  {% endblock custom_css %}
+
+  {% block custom_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function(){
+var permisions = document.getElementById('id_permisions');
+$("#id_phone").inputmask("+7 (999) 999-99-99");
+$('.radio-perm').change(function(){
+    let valPerm = JSON.parse($(permisions).val());
+    if ($(this).is(':checked')) {
+        if(!valPerm.includes($(this).val())){
+            valPerm.push($(this).val());
+        }
+    }else{
+        console.log(valPerm.includes($(this).val()));
+        if(valPerm.includes($(this).val())){
+            const index = valPerm.indexOf($(this).val()); 
+            if (index > -1) {
+                valPerm.splice(index, 1);
+            }
+            //delete valPerm[$(this).val()];
+        }
+    }
+    permisions.value = JSON.stringify(valPerm);
+});
+});
+  function createElem(tag,options,textcontent=null){
+    let el = document.createElement(tag);
+    for (key in options){
+      el.setAttribute(key,options[key]);
+    }
+    if(textcontent){
+      el.textContent = textcontent;
+    }
+    return el;
+  }
+  function getCookie(name) {
+    var cookieValue = null;
+    if (document.cookie && document.cookie !== '') {
+        var cookies = document.cookie.split(';');
+        for (var i = 0; i < cookies.length; i++) {
+            var cookie = jQuery.trim(cookies[i]);
+            // Does this cookie string begin with the name we want?
+            if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                break;
+            }
+        }
+    }
+    return cookieValue;
+  }
+</script>
+  {% endblock custom_js %}

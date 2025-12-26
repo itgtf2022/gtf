@@ -1,0 +1,567 @@
+{% extends 'hod_template/base_template.html' %}
+{% load static %}
+
+{% block title %}План производства | Панель управления{% endblock title %}
+
+{% block page_title %}
+    План производства
+{% endblock page_title %}
+
+{% block main_content %}
+  <div id='wrap'>
+
+    <div id='external-events'>
+      <div class="sticky0">
+        <div class='fc-header bg-grey'>
+          <strong>Заказы</strong>
+        </div>
+        <div id="orders-list">
+          <select id='select-orders' class='form-control'>
+            <option value="not" selected>Без заказа</option>
+          {% for order in orders %}
+              <option value="{{order.id}}">{{order}}</option>
+          {% endfor %}
+          </select>
+        </div>
+      </div>
+      <div class="sticky1">
+        <div class='fc-header bg-grey'>
+          <strong>Номенклатура ГП</strong>
+        </div>
+        <table id='draggable-events-list'>
+          {% for package in packages %}
+            <tr id='package_{{package.id}}' class='fc-event' 
+                                            data-tm='{{package.trade_marks.id}}' 
+                                            data-title='{{package}}'
+                                            data-package='{{package.id}}'>
+              <td><b>{{package.trade_marks}}</b></td>
+              <td>{{package.tastes.name}}</td>
+              <td><strong>{{package.tastes.masses}}гр.</strong></td>
+            </tr>
+          {% endfor %}
+        </table>
+      </div>
+      <div class="sticky2" id="info-order">
+
+      </div>
+    </div>
+
+    <div id='calendar-wrap'>
+      <div id='calendar'></div>
+    </div>
+
+  </div>
+  
+  {% endblock main_content %}
+
+  {% block custom_css %}
+    <link rel="stylesheet" href="{% static 'summernote/summernote-bs4.css' %}">
+    <link type="text/css" rel="stylesheet" href="{% static 'jsgrid/jsgrid.min.css' %}" />
+    <link type="text/css" rel="stylesheet" href="{% static 'jsgrid/jsgrid-theme.min.css' %}" />
+  {% endblock custom_css %}
+
+  {% block custom_js %}
+  
+  <script src="https://unpkg.com/popper.js/dist/umd/popper.min.js"></script>
+  <script src="https://unpkg.com/tooltip.js/dist/umd/tooltip.min.js"></script>
+  <script src="{% static 'calendare/index.global.js' %}"></script>
+  <script type="text/javascript" src="{% static 'jsgrid/jsgrid.min.js' %}"></script>
+  <script>
+  var globalEvents = {};
+  let line_color={1:"#e9e3b9",2:"#cae1fb",0:"#cfcfcf"};
+  var all_packages = {{list_packages|safe}};
+  var list_big_small = {{list_big_small|safe}};
+  document.addEventListener('DOMContentLoaded', function(){
+    {% url 'edit_plane' as cur_url %}
+    const curUrl = "{{cur_url}}";
+    {% url 'get_plane' as get_plane %}
+    const get_plane = "{{get_plane}}";
+    {% url 'get_order' as get_order_url %}
+    const get_order_url = "{{get_order_url}}";
+    {% url 'get_status_orders' as get_status_orders %}
+    const get_status_orders_url = "{{get_status_orders}}";
+    var calendarEl = document.getElementById('calendar');
+    var allPackages = document.querySelectorAll('.fc-event');
+    var infoOrder = document.getElementById('info-order');
+    var None = null;
+    const now = new Date();
+    let currentDate = `${now.getFullYear()}-${now.getMonth() + 1}-${now.getDate()}`;
+    let currentOrder = sessionStorage.getItem('get_order') ? sessionStorage.getItem('get_order') : 'not';
+    let lblError = createElem('label',{class:"error"},"...");
+
+    let selectOrdersUp = document.getElementById('select-orders');
+
+    const fetchOrder = (order_id)=>{
+          fetch(
+            get_order_url, {
+            method: 'POST',
+            headers: {
+            "X-CSRFToken": getCookie("csrftoken"),
+            'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({"order_id":order_id}) // Convert the JavaScript object to a JSON string
+            })
+          .then(response => {
+            if (!response.ok) {
+              throw new Error(`HTTP error! status: ${response.status}`);
+            }
+            return response.json(); // Parse the JSON response
+          })
+          .then(data => {
+            infoOrder.innerHTML = "";
+            selectOrdersUp.value = order_id;
+            data = JSON.parse(data);
+            data = data[0]['fields'];
+            let packages_order = JSON.parse(data.packages_order);
+            if(Object.keys(data).length > 0){
+              allPackages.forEach((el)=>{
+                el.classList.remove('fc-event-main');
+                Object.entries(packages_order).forEach(([key,val])=>{
+                  let elem = document.getElementById(`package_${val.package}`);
+                  elem.classList.add('fc-event-main');
+                  //}
+                });
+              });
+              let infoFull = createElem('div',{class:'plane-info-full-order'});
+              let hr = createElem('hr',{class:'hr-plane'});
+              infoOrder.append(hr);
+              if(data['packages_order']){
+                let lbl = createElem('div',{class:'name-info-order'},'Данные из заказа:');
+                infoOrder.append(lbl);
+                let packages_order = JSON.parse(data['packages_order']);
+                Object.entries(packages_order).forEach(([key,val])=>{
+                    let h4 = createElem('h4',{class:'h4-order'},all_packages[val.package]);
+                    infoFull.append(h4);
+                    let mod = list_big_small[val.package];
+                    console.log();
+                    let full = mod[0]*mod[1];
+                    let big = parseInt(val.count/full);
+                    let p = createElem('p',{class:'p-order'},`${big}п ${parseInt( (val.count - big * full ) / mod[0] )}кор`);
+                    infoFull.append(p);
+                });
+                infoOrder.append(infoFull);
+                let br = createElem('br',{});
+                infoOrder.append(br);
+              }
+                let lbl = createElem('div',{class:'name-info-order'},'Статистика плана:');
+                infoOrder.append(lbl);
+              if(data['info']){
+                Object.entries(data['info']).forEach(([key,val])=>{
+                  let div = createElem('div',{class:'head-order-info'});
+                  let h4 = createElem('h4',{class:'h4-order-head'},key);
+                  let p = createElem('p',{class:'p-order'},`план: ${val.big}п ${val.small}кор.`);
+                  let p2 = createElem('p',{class:'p-order'},`факт: ${val.big_over}п ${val.small_over}кор.`);
+                  div.append(h4);
+                  div.append(p);
+                  div.append(p2);
+                  infoOrder.append(div);
+                });
+              }else{
+                let not = createElem('p',{},'не запланировано');
+                infoOrder.append(not);
+              }
+              selEventOrder(currentOrder);
+            }
+          })
+          .catch(error => {
+            console.error('Error:', error); // Handle any errors
+          });
+      
+    }
+    
+    const selEventOrder = (order_id)=>{
+      Object.entries(globalEvents).forEach(([key,val])=>{
+        let block = document.querySelector(`td[data-date="${key}"]`);
+        block.classList.remove("date-active");
+        Object.entries(val).forEach(([k,v])=>{
+          if(v.order_id == order_id){
+            block.classList.add("date-active");
+          }
+        })
+      })
+
+    }
+
+    selectOrdersUp.addEventListener('change',function(){
+      sessionStorage.setItem('get_order',this.value);
+      if(this.value == 'not'){
+        infoOrder.innerHTML = "";
+        allPackages.forEach((el)=>{
+          el.classList.add('fc-event-main');
+        });
+      }else{
+        fetchOrder(this.value);
+      }
+      currentOrder = this.value;
+      selEventOrder(this.value);
+    });
+
+    if (currentOrder == 'not' || !currentOrder){
+      allPackages.forEach((el)=>{
+        el.classList.add('fc-event-main');
+      });
+      selEventOrder(parseInt(currentOrder));
+    }else if(currentOrder){
+      fetchOrder(parseInt(currentOrder));
+      selEventOrder(currentOrder);
+    }
+
+    var calendar = new FullCalendar.Calendar(calendarEl, {
+      defaultDate: currentDate,
+      droppable: false,
+      allDaySlot: false,
+      dayMaxEvents: true,
+      firstDay: 1,
+      locale: 'ru',
+      weekNumbers: true,
+      refetchResourcesOnNavigate: true,
+      buttonText:{
+        today:    'сегодня'
+      },
+      weekText: "",
+      initialView: 'timeGridWeek',
+      eventRender: function(info) {
+        console.log("tut");
+      },
+      scrollTime: '00:00',
+      weekends: true,
+      displayEventTime: false,
+      eventClick: function(info) {
+      },
+      headerToolbar: {
+        left: 'addEventButton',
+        center: 'title',//,addEventButton',
+        right: 'prev,timeGridWeek,dayGridMonth,multiMonthYear,next'//,,today,timeGridWeek,timeGridDay'
+      },
+      customButtons: {
+        addEventButton: {
+          text: "",
+          icon: "",
+          click: function() {
+            let start = calendar.view.currentStart;
+            let end = calendar.view.currentEnd;
+            let info={"start":start.toISOString().split('T')[0],"end":end.toISOString().split('T')[0]};
+            let request = getEvents(info);
+          }
+        }
+      },
+      eventContent: function(arg) {
+        let event = arg.event;
+        let italicEl = createElem('div',{class:`my-class-event`,
+                                  style:`background:${line_color[arg.event.extendedProps.extraParams.number_line]};`,
+                                  'data-order':`${arg.event.extendedProps.extraParams.order_id}`,
+                                  });
+        let counts_big = event.extendedProps.extraParams.counts_big;
+        let counts_small = event.extendedProps.extraParams.counts_small;
+        let counts_over_big = event.extendedProps.extraParams.counts_over_big;
+        let counts_over_small = event.extendedProps.extraParams.counts_over_small;
+        let pid = event.extendedProps.extraParams.package_id;
+        let dateStr = event.startStr.split("T")[0]
+        italicEl.addEventListener('click',function(){
+          createBlockPlane(dateStr,pid,event);
+        });
+        italicEl.innerHTML = `<span>${event.extendedProps.extraParams.item}. ${event.title}</span>
+        <i>
+          ${counts_big ? counts_big : 0}п ${counts_small ? counts_small : 0}кор / 
+          ${counts_over_big ? counts_over_big : 0}п ${counts_over_small ? counts_over_small : 0}кор
+        </i>`;
+        let arrayOfDomNodes = [ italicEl ];
+        let redo = document.querySelector(".fc-addEventButton-button");
+        redo.innerHTML = '<i class="fas fa-redo"></i>';
+        return { domNodes: arrayOfDomNodes }
+      },
+      {% comment %} viewDidMount: function(viewInfo) {
+        let start = new Date(viewInfo.view.currentStart);
+        let end = new Date(viewInfo.view.currentEnd);
+        let info={"start":start.toISOString().split('T')[0],"end":end.toISOString().split('T')[0]};
+        let request = getEvents(info);
+      }, {% endcomment %}
+      datesSet: function(viewInfo) {
+        let start = new Date(viewInfo.view.currentStart);
+        let end = new Date(viewInfo.view.currentEnd);
+        let info={"start":start.toISOString().split('T')[0],"end":end.toISOString().split('T')[0]};
+        let request = getEvents(info);
+      }
+    });
+
+    calendar.render();
+
+    function addEventMy(id,groupid='not',title = "Данные",start = null,backgroundColor="#f9eb90ff",description="",params={}){
+      if(!start){start = `${currentDate}T00:00:00`}
+      var date = new Date(`${start}`); 
+      if (!isNaN(date.valueOf())) { 
+            calendar.addEvent({
+              id: id,
+              groupId: groupid,
+              title: title,
+              start: start,
+              backgroundColor: backgroundColor,
+              borderColor: backgroundColor,
+              description: description,
+              extraParams: params,
+              color: "#333",
+            },true);
+            
+        } else {
+            console.log('Invalid date.',`${start}`);
+        }
+    }
+
+    function getEvents(info){
+      let dataToSend = {
+        startStr: info['start'],
+        endStr: info['end']
+        };
+      fetch(
+        get_plane, {
+        method: 'POST',
+        headers: {
+        "X-CSRFToken": getCookie("csrftoken"),
+        'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(dataToSend) // Convert the JavaScript object to a JSON string
+        })
+      .then(response => {
+        if (!response.ok) {
+          throw new Error(`HTTP error! status: ${response.status}`);
+        }
+        return response.json(); // Parse the JSON response
+      })
+      .then(data => {
+        if(Object.keys(data).length > 0){
+          calendar.removeAllEvents();
+          Object.entries(data).forEach(([key, value]) => {
+            Object.entries(value).forEach(([key2, value2]) => {
+              let params={
+                "date_productions": value2['date_productions'],
+                "counts_big": value2['counts_big'],
+                "counts_small": value2['counts_small'],
+                "counts_over_big": value2['counts_over_big'],
+                "counts_over_small": value2['counts_over_small'],
+                "id": value2['id'],
+                "is_over": value2['is_over'],
+                "key": value2['key'],
+                "number_line": value2['number_line'],
+                "number_part": value2['number_part'],
+                "orders": value2['order'],
+                "order_id": value2['order_id'],
+                "package": value2['package'],
+                "package_id": value2['package_id'],
+                "item": value2['item'],
+              };
+              addEventMy(
+                          id = parseInt(value2["id"]),
+                          groupid = parseInt(value2['order_id']),
+                          title = value2["title"],
+                          start = value2["start"],
+                          backgroundColor=line_color[value2["number_line"]],
+                          description=value2["comments"],
+                          params=params
+                        );
+            });
+          });
+          
+        }
+        globalEvents = {};
+        globalEvents = data;
+        //console.log(globalEvents);
+      })
+      .catch(error => {
+        console.error('Error:', error); // Handle any errors
+      });
+    }
+    
+    function createBlockPlane(dateStr,package_id,update=false){
+      let wrapper = document.getElementById("content-wrapper");
+      let blockPlane = createElem('div',{id:"block-plane"});
+      let headerBlockPlane = createElem('header',{class:"header-block-plane"});
+      let contentBlockPlane = createElem('content',{class:"content-block-plane"});
+      let footerBlockPlane = createElem('footer',{class:'footer-block-plane'});
+      let clsBlockPlane = createElem('i',{id:'cls-block-plane',class:'nav-icon fas fa-arrow-right'});
+      let h1 = createElem('p',{class:'lbl-name-block-plane'},`План на: ${dateStr}`);
+      let wrapperHeader = createElem('div',{class:'wrapper-header-block-plane'});
+
+      let lblSelectOrders = createElem('label',{},`Заказ: ${update.extendedProps.extraParams.orders}`);
+      let lblPackages = createElem('label',{}, `ГП: ${update.title}`);
+      
+      const fetchStastus = (status)=>{
+        fetch(
+          get_status_orders_url, {
+          method: 'POST',
+          headers: {
+          "X-CSRFToken": getCookie("csrftoken"),
+          'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({"status":status}) // Convert the JavaScript object to a JSON string
+          })
+        .then(response => {
+          if (!response.ok) {
+            throw new Error(`HTTP error! status: ${response.status}`);
+          }
+          return response.json(); 
+        })
+        .then(data => {
+          selectOrders.innerHTML = "";
+          selectOrders.append(defOption);
+          if(Object.keys(data).length > 0){
+            Object.entries(data).forEach(([key, val]) => {
+              let option = createElem('option',{value:key},val);
+              selectOrders.append(option);
+            });
+            
+          }
+        })
+        .catch(error => {
+          console.error('Error:', error); 
+        });
+      }
+      clsBlockPlane.addEventListener('click',function(){
+        delete newplane;
+        blockPlane.remove();
+      });
+      
+      let lblLine = createElem('label',{},"Выбор линии");
+      let divWrap = createElem('div',{class:'div-radio-plane'});
+      let div0 = createElem('div',{style:"opacity:0;"});
+      let lblLine0 = createElem('label',{for:'radioLine0'},"Обе линии");
+      div0.append(lblLine0);
+      let div1 = createElem('div',{style:"opacity:0;"});
+      let lblLine1 = createElem('label',{for:'radioLine1'},"Линия 1");
+      div1.append(lblLine1);
+      let div2 = createElem('div',{style:"opacity:0;"});
+      let lblLine2 = createElem('label',{for:'radioLine2'},"Линия 2");
+      div2.append(lblLine2);
+        switch(update.extendedProps.extraParams.number_line){
+          case 0:
+            div0.style.opacity = 1;
+          break;
+          case 1:
+            div1.style.opacity = 1;
+          break;
+          case 2:
+            div2.style.opacity = 1;
+          break;
+        }
+      divWrap.append(div0);
+      divWrap.append(div1);
+      divWrap.append(div2);
+      let val = update.extendedProps.extraParams.item;
+      let wrapItem = createElem('div',{class:"block-plane-counts"});
+      let lblItem = createElem('label',{},"Выбор очередности");
+      let inpItem = createElem('label',{},val);
+      wrapItem.append(lblItem);
+      wrapItem.append(inpItem);
+
+      let fieldPlane = createElem('fieldset',{class:'fieldset-plane'});
+      let legendPlane = createElem('legend',{class:'legend-plane'},'План');
+      fieldPlane.append(legendPlane);
+
+      val = update.extendedProps.extraParams.counts_big
+      let wrapCountsBig = createElem('div',{class:"block-plane-counts"});
+      let lblCountsBig = createElem('label',{},'Количество паллет');
+      let countsBig = createElem('label',{},val);
+      wrapCountsBig.append(lblCountsBig);
+      wrapCountsBig.append(countsBig);
+      
+      val = update.extendedProps.extraParams.counts_small;
+      let wrapCountsSmall = createElem('div',{class:"block-plane-counts"});
+      let lblCountsSmall = createElem('label',{},'Количество коробок');
+      let countsSmall = createElem('label',{},val);
+      wrapCountsSmall.append(lblCountsSmall);
+      wrapCountsSmall.append(countsSmall);
+      
+      fieldPlane.append(wrapCountsBig);
+      fieldPlane.append(wrapCountsSmall);
+
+        var fieldFact = createElem('fieldset',{class:'fieldset-plane'});
+        let legendFact = createElem('legend',{class:'legend-plane'},'Факт');
+        fieldFact.append(legendFact);
+        
+        val = update.extendedProps.extraParams.counts_over_big
+        var wrapCountsOverBig = createElem('div',{class:"block-plane-counts"});
+        var lblCountsOverBig = createElem('label',{},'Произведено паллет');
+        var countsOverBig = createElem('label',{type:'number',min:0,step:1},val);
+        wrapCountsOverBig.append(lblCountsOverBig);
+        wrapCountsOverBig.append(countsOverBig);
+        
+        val = update.extendedProps.extraParams.counts_over_small;
+        var wrapCountsOverSmall = createElem('div',{class:"block-plane-counts"});
+        var lblCountsOverSmall = createElem('label',{},'Произведено коробок');
+        var countsOverSmall = createElem('label',{},val);
+        wrapCountsOverSmall.append(lblCountsOverSmall);
+        wrapCountsOverSmall.append(countsOverSmall);
+        fieldFact.append(wrapCountsOverBig);
+        fieldFact.append(wrapCountsOverSmall);
+
+      val = !update ? "" : update.extendedProps.extraParams.number_part;
+      let wrapNumberPart = createElem('div',{class:"block-plane-counts"});
+      let lblNumberPart = createElem('label',{},'Номер партии');
+      let numberPart = createElem('label',{},val);
+      wrapNumberPart.append(lblNumberPart);
+      wrapNumberPart.append(numberPart);
+
+      let wrapDP = createElem('div',{class:"block-plane-counts"});
+      let lblDP = createElem('label',{},"Дата произв-ва");
+      let dP = createElem('label',{},dateStr);
+      wrapDP.append(lblDP);
+      wrapDP.append(dP);
+      
+      val = update.extendedProps.description;
+      let lblComm = createElem('label',{},"Комментарий");
+      let comm = createElem('label',{class:"comment-plane"},val);
+
+      
+      footerBlockPlane.append(lblError);
+
+      headerBlockPlane.append(h1);
+      //wrapperHeader.append(selectFilterOrders);
+      wrapperHeader.append(clsBlockPlane);
+      headerBlockPlane.append(wrapperHeader);
+
+      contentBlockPlane.append(lblSelectOrders);
+      contentBlockPlane.append(lblPackages);
+      contentBlockPlane.append(lblLine);
+      contentBlockPlane.append(divWrap);
+      contentBlockPlane.append(wrapItem);
+      contentBlockPlane.append(fieldPlane);
+      contentBlockPlane.append(fieldFact);
+      contentBlockPlane.append(wrapDP);
+      contentBlockPlane.append(wrapNumberPart);
+      contentBlockPlane.append(lblComm);
+      contentBlockPlane.append(comm);
+
+      blockPlane.append(headerBlockPlane);
+      blockPlane.append(contentBlockPlane);
+      blockPlane.append(footerBlockPlane);
+      wrapper.append(blockPlane);
+    }
+  });
+
+  function createElem(tag,options,textcontent=null){
+    let el = document.createElement(tag);
+    for (key in options){
+      el.setAttribute(key,options[key]);
+    }
+    if(textcontent){
+      el.textContent = textcontent;
+    }
+    return el;
+  }
+  function getCookie(name) {
+    var cookieValue = null;
+    if (document.cookie && document.cookie !== '') {
+        var cookies = document.cookie.split(';');
+        for (var i = 0; i < cookies.length; i++) {
+            var cookie = jQuery.trim(cookies[i]);
+            // Does this cookie string begin with the name we want?
+            if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                break;
+            }
+        }
+    }
+    return cookieValue;
+  }
+</script>
+  {% endblock custom_js %}
+  

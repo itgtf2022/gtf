@@ -1,0 +1,95 @@
+{% extends 'hod_template/base_template.html' %}
+{% load static %}
+
+{% block title %}Добавление ТМ | Панель управления{% endblock title %}
+{% comment %} {% block page_title %}
+    Добавление вкуса
+{% endblock page_title %} {% endcomment %}
+
+{% block main_content %}
+
+
+<section class="content">
+        <div class="container-fluid">
+
+            <div class="row">
+                <div class="col-md-12">
+                    <!-- general form elements -->
+                    <div class="card card-primary">
+                        <div class="card-header">
+                            <h3 class="card-title">Добавление ТМ</h3>
+                        </div>
+                    <!-- /.card-header -->
+                    <!-- form start -->
+                    <form role="form" method="POST" action="{% url 'add_trademarks_save' %}">
+                        {% csrf_token %}
+
+                        
+                                {% comment %} Display Messages {% endcomment %}
+                                {% if messages %}
+                                <div class="form-group">
+                                <div class="col-12">
+                                    {% for message in messages %}
+                                    {% if message.tags == "error" %}
+                                        <div class="alert alert-danger alert-dismissible fade show" role="alert" style="margin-top: 10px;">
+                                        {{ message }}
+                                        <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                                            <span aria-hidden="true">&times;</span>
+                                        </button>
+                                        </div>
+                                    {% elif message.tags == "success" %}
+                                        <div class="alert alert-success alert-dismissible fade show" role="alert" style="margin-top: 10px;">
+                                        {{ message }}
+                                        <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                                            <span aria-hidden="true">&times;</span>
+                                        </button>
+                                        </div>
+                                    {% endif %}
+                                    {% endfor %}
+                                </div>
+                                </div>
+                                {% endif %}
+                            
+
+                        <div class="card-body">
+                            <div class="form-group">
+                                <label>Название</label>
+                                <input type="text" class="form-control" name="name" placeholder="Наименование" id="id_name">
+                            </div>
+                            <div class="form-group">
+                                <label>Короткое название</label>
+                                <input type="text" class="form-control" name="smallname" placeholder="Короткое название" id="id_smallname">
+                            </div>
+                            <div class="form-group">
+                                <label>Описание</label>
+                                <textarea class="form-control" name="about" placeholder="Описание" id="id_about" ></textarea>
+                            </div>
+                        </div>
+                        <!-- /.card-body -->
+
+                        <div class="card-footer">
+                        <button type="submit" class="btn btn-primary">Добавить</button>
+                        {% url 'manage_trademarks' as manage_trademarks %}
+                        <a href="{{manage_trademarks}}">Назад</a>
+                        </div>
+                    </form>
+                    </div>
+                    <!-- /.card -->
+
+                </div>
+            </div>
+
+        </div><!-- /.container-fluid -->
+      </section>
+
+  {% endblock main_content %}
+
+    {% block custom_js %}
+    {% comment %} Checking if email and username already exists or not usin Ajax {% endcomment %}
+
+    <script>
+        $(document).ready(function(){
+        })
+    </script>
+
+  {% endblock custom_js %}

@@ -1,0 +1,88 @@
+{% extends 'hod_template/base_template.html' %}
+{% load static %}
+
+{% block title %}Вкусы | Панель управления{% endblock title %}
+
+{% block page_title %}
+{% endblock page_title %}
+
+{% block main_content %}
+<section class="content">
+        <div class="container-fluid">
+
+            {% if messages %}
+                                <div class="form-group">
+                                <div class="col-12">
+                                    {% for message in messages %}
+                                    {% if message.tags == "error" %}
+                                        <div class="alert alert-danger alert-dismissible fade show" role="alert" style="margin-top: 10px;">
+                                        {{ message }}
+                                        <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                                            <span aria-hidden="true">&times;</span>
+                                        </button>
+                                        </div>
+                                    {% elif message.tags == "success" %}
+                                        <div class="alert alert-success alert-dismissible fade show" role="alert" style="margin-top: 10px;">
+                                        {{ message }}
+                                        <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                                            <span aria-hidden="true">&times;</span>
+                                        </button>
+                                        </div>
+                                    {% endif %}
+                                    {% endfor %}
+                                </div>
+                                </div>
+            {% endif %}   
+
+            <div class="row">
+
+                    <!-- general form elements -->
+                    <div class="card card-primary">
+                        <div class="card-header">
+                            <span class="card-title">
+                                Вкусы&nbsp;
+                                <a class="btn btn-add" href="{% url 'add_tastes' %}" role="button">
+                                    <i class="nav-icon fas fa-plus"></i>
+                                </a>
+                            </span>
+                            <div class="card-tools">
+                                <div class="input-group input-group-sm" style="width: 150px;">
+                                    <input type="text" name="table_search" class="form-control float-right" placeholder="Search">
+
+                                    <div class="input-group-append">
+                                    <button type="submit" class="btn btn-default"><i class="fas fa-search"></i></button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- /.card-header -->
+                        <div class="card-body table-responsive p-0">
+                            <div class="table table-hover text-nowrap">
+                                <div class="list-permisions">
+                                {% for taste in tastes %}
+                                <div class="permision-card-tastes">
+                                    {% comment %} <strong>ID: {{taste.id}}</strong> {% endcomment %}
+                                    <div class="permision-card-header-tastes">
+                                        <b>{{taste.name}} {{taste.masses}}гр.</b>
+                                    </div>
+                                    <div>
+                                        <a href="{% url 'edit_tastes' taste.id %}" class="btn btn-success">Изменить</a> 
+                                        <a href="{% url 'delete_tastes' taste.id %}" class="btn btn-danger">Удалить</a>
+                                    </div>
+                                </div>
+                                {% endfor %}
+                                </div>
+                                
+                            </tbody>
+                            </table>
+                        </div>
+                        <!-- /.card-body -->
+                        </div>
+                    <!-- /.card -->
+
+            </div>
+
+        </div><!-- /.container-fluid -->
+      </section>
+
+  {% endblock main_content %}
